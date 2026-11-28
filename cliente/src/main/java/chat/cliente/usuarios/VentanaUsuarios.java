@@ -26,6 +26,7 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -58,6 +59,11 @@ public class VentanaUsuarios extends JFrame {
     private final transient DirectorioUsuarios directorio;
     /** Conversaciones abiertas, por nombre del otro usuario. Solo existen mientras el otro está conectado. */
     private final Map<String, ChatTemporal> chats = new HashMap<>();
+    /**
+     * A quién iban los MSG_TEMPORAL que aún no tienen respuesta, en orden de envío. El servidor contesta
+     * cada uno con un OK o un ERROR en ese mismo orden, y el ERROR no dice a quién iba el mensaje.
+     */
+    private final ArrayDeque<String> enviosPendientes = new ArrayDeque<>();
 
     private final DefaultListModel<String> modeloConectados = new DefaultListModel<>();
     private final DefaultListModel<String> modeloDesconectados = new DefaultListModel<>();
@@ -230,16 +236,28 @@ public class VentanaUsuarios extends JFrame {
             if (chat != null) chat.cerrarYBorrar(); // cerró sesión: se pierde la conversación
             dibujarListas();
         });
-        // Recibe los mensajes de otros y también el ERROR si el servidor no pudo entregar uno nuestro.
+        // Recibe los mensajes de otros y también el OK/ERROR con que el servidor contesta cada uno nuestro.
         conexion.alRecibir(Tipo.MSG_TEMPORAL, p -> {
-            if (p.esError()) {
-                mostrarError(p);
+            if (p.esOk()) {
+                enviosPendientes.poll();
+            } else if (p.esError()) {
+                marcarNoEntregado(enviosPendientes.poll(), p);
             } else if (p.getDe() != null && p.getDatos() instanceof String texto) {
                 ChatTemporal chat = abrirChat(p.getDe());
                 chat.mostrarRecibido(texto);
-                chat.mostrar();
+                chat.avisarSinFoco();
             }
         });
+    }
+
+    /** El aviso va en el chat al que iba el mensaje; si ese chat ya se borró (el otro salió), no hay nada que avisar. */
+    private void marcarNoEntregado(String para, Paquete error) {
+        if (para == null) {
+            mostrarError(error);
+            return;
+        }
+        ChatTemporal chat = chats.get(para);
+        if (chat != null) chat.marcarNoEntregado(String.valueOf(error.getDatos()));
     }
 
     private void mostrarError(Paquete p) {
@@ -251,7 +269,7 @@ public class VentanaUsuarios extends JFrame {
 
     /** La conversación con ese usuario: la que ya existe o una nueva (vacía). */
     private ChatTemporal abrirChat(String usuario) {
-        return chats.computeIfAbsent(usuario, u -> new ChatTemporal(conexion, u));
+        return chats.computeIfAbsent(usuario, u -> new ChatTemporal(conexion, u, () -> enviosPendientes.add(u)));
     }
 
     private void chatearConSeleccionado() {

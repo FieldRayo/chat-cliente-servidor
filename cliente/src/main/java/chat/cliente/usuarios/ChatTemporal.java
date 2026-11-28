@@ -26,20 +26,24 @@ import java.time.format.DateTimeFormatter;
  *   <li>Cerrar la ventana (X) solo la oculta: la sesión sigue y la conversación también.</li>
  *   <li>Cuando el otro usuario cierra sesión, {@link VentanaUsuarios} llama a {@link #cerrarYBorrar()}.</li>
  * </ul>
- * Los mensajes salen como {@code MSG_TEMPORAL} al servidor; este lo reenvía al destinatario.
+ * Los mensajes salen como {@code MSG_TEMPORAL} al servidor; este lo reenvía al destinatario y contesta
+ * OK o ERROR. Si contesta ERROR, {@link VentanaUsuarios} llama a {@link #marcarNoEntregado(String)}.
  */
 class ChatTemporal extends JFrame {
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
 
     private final transient Conexion conexion;
     private final String otro;
+    /** Avisa a {@link VentanaUsuarios} de cada envío, para relacionar el OK/ERROR con este chat. */
+    private final transient Runnable alEnviar;
     private final JTextArea historial = new JTextArea();
     private final JTextField entrada = new JTextField();
 
-    ChatTemporal(Conexion conexion, String otro) {
+    ChatTemporal(Conexion conexion, String otro, Runnable alEnviar) {
         super("Chat con " + otro);
         this.conexion = conexion;
         this.otro = otro;
+        this.alEnviar = alEnviar;
 
         historial.setEditable(false);
         historial.setLineWrap(true);
@@ -80,9 +84,23 @@ class ChatTemporal extends JFrame {
         entrada.requestFocusInWindow();
     }
 
+    /** Si la ventana estaba oculta la muestra, pero sin quitarle el foco a la ventana en la que escribes. */
+    void avisarSinFoco() {
+        if (isVisible()) return;
+        setAutoRequestFocus(false);
+        setVisible(true);
+        setAutoRequestFocus(true);
+    }
+
     /** Un mensaje que llegó del otro usuario. */
     void mostrarRecibido(String texto) {
         agregar(otro, texto);
+    }
+
+    /** El servidor no pudo entregar uno de nuestros mensajes. */
+    void marcarNoEntregado(String motivo) {
+        historial.append("    ⚠ No se entregó el mensaje: " + motivo + "\n");
+        historial.setCaretPosition(historial.getDocument().getLength());
     }
 
     /** Envía el texto escrito al servidor y lo muestra como propio. */
@@ -92,6 +110,7 @@ class ChatTemporal extends JFrame {
         if (texto.length() > 1000) {
             texto = texto.substring(0, 1000); // mismo tope que el servidor (UsuariosServicio.MAX_LONGITUD)
         }
+        alEnviar.run();
         conexion.enviar(new Paquete(Tipo.MSG_TEMPORAL, conexion.getUsuario(), otro, texto));
         agregar("Yo", texto);
         entrada.setText("");

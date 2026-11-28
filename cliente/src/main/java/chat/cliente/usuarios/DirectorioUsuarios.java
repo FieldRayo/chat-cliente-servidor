@@ -4,6 +4,7 @@ import chat.comun.modelo.Usuario;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.TreeSet;
 
@@ -13,9 +14,16 @@ import java.util.TreeSet;
  * Nunca incluye al usuario de esta sesión: uno no se escribe a sí mismo.
  */
 class DirectorioUsuarios {
+    /**
+     * Alfabético sin importar mayúsculas, pero «Ana» y «ana» son usuarios distintos (la BD distingue
+     * mayúsculas en nombre_usuario), así que el desempate los mantiene separados.
+     */
+    private static final Comparator<String> ORDEN =
+            String.CASE_INSENSITIVE_ORDER.thenComparing(Comparator.naturalOrder());
+
     private final String yo;
-    private final TreeSet<String> conectados = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-    private final TreeSet<String> desconectados = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+    private final TreeSet<String> conectados = new TreeSet<>(ORDEN);
+    private final TreeSet<String> desconectados = new TreeSet<>(ORDEN);
 
     DirectorioUsuarios(String yo) {
         this.yo = yo;

@@ -12,15 +12,16 @@ import java.util.ArrayList;
 
 /**
  * Lógica de la Ventana 1: Usuarios (servidor).
- * Dueño: Integrante 08 · Ventana 1: Usuarios.
+ * Dueño: Integrante 08 · Ventana 1: Usuarios — Jorge.
  *
  * <p>Atiende dos tipos de petición:
  * <ul>
  *   <li>{@code LISTA_USUARIOS}: contesta OK con un {@code ArrayList<Usuario>} con TODOS los registrados.
  *       Cada uno trae {@code conectado} según {@link Sesiones}. No lleva el correo (no hace falta y es privado).</li>
  *   <li>{@code MSG_TEMPORAL}: {@code Paquete(MSG_TEMPORAL, de, para, texto)}. Se reenvía al destinatario
- *       con {@link Sesiones#enviarA}. Nada se guarda: ni en la BD ni en memoria. El {@code Despachador}
- *       ya deja en la bitácora quién le escribió a quién.</li>
+ *       con {@link Sesiones#enviarA} y al remitente se le contesta OK, o ERROR si no se pudo entregar:
+ *       siempre una sola respuesta por mensaje, para que el cliente sepa cuál falló. Nada se guarda: ni
+ *       en la BD ni en memoria. El {@code Despachador} ya deja en la bitácora quién le escribió a quién.</li>
  * </ul>
  *
  * <p>Los avisos {@code USUARIO_CONECTADO} / {@code USUARIO_DESCONECTADO} los difunde el núcleo
@@ -78,7 +79,9 @@ public class UsuariosServicio implements Servicio {
             return;
         }
         // El mensaje pasa por el servidor: el cliente nunca se conecta directo con otro cliente.
-        if (!Sesiones.enviarA(para, peticion)) {
+        if (Sesiones.enviarA(para, peticion)) {
+            remitente.enviar(Paquete.ok(peticion, null));
+        } else {
             remitente.enviar(Paquete.error(peticion, para + " ya no está conectado."));
         }
     }
