@@ -7,6 +7,7 @@ import chat.servidor.cuenta.CuentaServicio;
 import chat.servidor.gui.VentanaServidor;
 import chat.servidor.login.LoginServicio;
 import chat.servidor.registro.RegistroServicio;
+import chat.servidor.usuarios.UsuariosServicio;
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -39,6 +40,8 @@ public final class ServidorMain {
         despachador.registrar(new RegistroServicio(), Tipo.REGISTRO);   // 05 · Registro
         despachador.registrar(new LoginServicio(), Tipo.LOGIN);         // 06 · Inicio de sesión
         CuentaServicio.registrarEn(despachador);                        // 07 · Recuperar acceso y eliminar cuenta
+        despachador.registrar(new UsuariosServicio(),                   // 08 · Ventana 1: Usuarios
+                Tipo.LISTA_USUARIOS, Tipo.MSG_TEMPORAL);
 
         // 4. Red: abre el puerto y atiende clientes.
         arrancar(despachador, Paquete.PUERTO);
