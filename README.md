@@ -9,7 +9,7 @@
 ![SQLite](https://img.shields.io/badge/DB-SQLite-003B57?logo=sqlite&logoColor=white)
 ![Sockets](https://img.shields.io/badge/Red-Sockets%20TCP-6E4C9F)
 ![Equipo](https://img.shields.io/badge/equipo-11%20integrantes-blue)
-![Progreso](https://img.shields.io/badge/progreso-34%25-orange)
+![Progreso](https://img.shields.io/badge/progreso-39%25-orange)
 
 [Progreso](#-progreso) · [Evaluación](#-evaluación) · [Arquitectura](#️-arquitectura) · [Funcionalidad](#-funcionalidad) · [Estructura](#️-estructura-del-proyecto) · [Piezas clave](#-piezas-clave) · [Orden](#️-orden-de-desarrollo) · [Tareas](#-tareas-por-integrante) · [Cómo contribuir](#-cómo-contribuir)
 
@@ -34,8 +34,8 @@
 
 | | Avance |
 |---|---|
-| 🏁 **Total** | `███████░░░░░░░░░░░░░` 34% &nbsp; (36/106 tareas) |
-| 💻 Código | `████████████░░░░░░░░` 59% |
+| 🏁 **Total** | `████████░░░░░░░░░░░░` 39% &nbsp; (41/106 tareas) |
+| 💻 Código | `██████████████░░░░░░` 69% |
 | 📄 Documentación | `██░░░░░░░░░░░░░░░░░░` 8% |
 
 | Área | Responsable | 💻 Código | 📄 Docs | Total |
@@ -49,8 +49,8 @@
 | 05 · Registro | Mery Natalia Dávila González | `██████████` 100% | `░░░░░░░░░░` 0% | `█████░░░░░` 50% |
 | 06 · Inicio de sesión | Carlos Villalobos | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 56% |
 | 07 · Recuperar acceso y eliminar cuenta | Fernando Rodríguez Sánchez | `██████████` 100% | `░░░░░░░░░░` 0% | `████░░░░░░` 43% |
-| 08 · Ventana 1: Usuarios | Jorge | `████████░░` 80% | `░░░░░░░░░░` 0% | `████░░░░░░` 44% |
-| 09 · Amistades y notificaciones | _sin asignar_ | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% |
+| 08 · Ventana 1: Usuarios | Jorge | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 56% |
+| 09 · Amistades y notificaciones | Chipu | `██████████` 100% | `░░░░░░░░░░` 0% | `█████░░░░░` 50% |
 | 10 · Ventana 2: Chat de amigos | Isaac Daniel Guzmán Chávez | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% |
 | 11 · Ventana 3: Grupos | _sin asignar_ | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% |
 <!-- PROGRESO:FIN -->
