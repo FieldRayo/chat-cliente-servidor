@@ -46,7 +46,8 @@ CREATE TABLE IF NOT EXISTS mensajes_amigos (
   id_amistad INTEGER NOT NULL REFERENCES amistades(id_amistad) ON DELETE CASCADE,
   id_emisor  INTEGER NOT NULL REFERENCES usuarios(id_usuario)  ON DELETE CASCADE,
   contenido  TEXT    NOT NULL,
-  fecha      TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+  fecha      TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  entregado  INTEGER NOT NULL DEFAULT 0 CHECK (entregado IN (0, 1))
 );
 CREATE INDEX IF NOT EXISTS idx_msgam_amistad_fecha ON mensajes_amigos (id_amistad, fecha);
 

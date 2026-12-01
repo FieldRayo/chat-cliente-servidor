@@ -9,7 +9,7 @@
 ![SQLite](https://img.shields.io/badge/DB-SQLite-003B57?logo=sqlite&logoColor=white)
 ![Sockets](https://img.shields.io/badge/Red-Sockets%20TCP-6E4C9F)
 ![Equipo](https://img.shields.io/badge/equipo-11%20integrantes-blue)
-![Progreso](https://img.shields.io/badge/progreso-46%25-orange)
+![Progreso](https://img.shields.io/badge/progreso-48%25-orange)
 
 [Progreso](#-progreso) · [Evaluación](#-evaluación) · [Arquitectura](#️-arquitectura) · [Funcionalidad](#-funcionalidad) · [Estructura](#️-estructura-del-proyecto) · [Piezas clave](#-piezas-clave) · [Orden](#️-orden-de-desarrollo) · [Tareas](#-tareas-por-integrante) · [Cómo contribuir](#-cómo-contribuir)
 
@@ -34,8 +34,8 @@
 
 | | Avance |
 |---|---|
-| 🏁 **Total** | `█████████░░░░░░░░░░░` 46% &nbsp; (49/106 tareas) |
-| 💻 Código | `███████████████░░░░░` 76% |
+| 🏁 **Total** | `██████████░░░░░░░░░░` 48% &nbsp; (51/106 tareas) |
+| 💻 Código | `████████████████░░░░` 80% |
 | 📄 Documentación | `███░░░░░░░░░░░░░░░░░` 15% |
 
 | Área | Responsable | 💻 Código | 📄 Docs | Total |
@@ -43,7 +43,7 @@
 | 🎯 Hitos | Todo el equipo | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% |
 | 00 · Documentación general | Jesus Emir Ayala Rayo | — | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% |
 | 01 · Arquitectura e integración | Jesus Emir Ayala Rayo | `████████░░` 83% | `░░░░░░░░░░` 0% | `██████░░░░` 56% |
-| 02 · Base de datos | Sergio Luis Soto Pulido | `█████░░░░░` 50% | `░░░░░░░░░░` 0% | `██░░░░░░░░` 25% |
+| 02 · Base de datos | Sergio Luis Soto Pulido | `██████████` 100% | `░░░░░░░░░░` 0% | `█████░░░░░` 50% |
 | 03 · Núcleo del servidor | Scarlett Martinez Lorence | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 62% |
 | 04 · Ventana del servidor | Jehu Uribe Bermúdez | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
 | 05 · Registro | Mery Natalia Dávila González | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
@@ -436,8 +436,8 @@ flowchart LR
 >
 > 🔗 **Te necesitan:** **todas las demás áreas** usan tus DAOs, así que vas en la **fase 1** · **Dependes de:** nadie.
 
-- [ ] 💻 Esquema SQLite (usuarios, amistades, mensajes, grupos, miembros, bitácora)
-- [ ] 💻 DAOs para que nadie escriba SQL suelto
+- [x] 💻 Esquema SQLite (usuarios, amistades, mensajes, grupos, miembros, bitácora)
+- [x] 💻 DAOs para que nadie escriba SQL suelto
 - [x] 💻 Borrado en cascada (`ON DELETE CASCADE`)
 - [x] 💻 Datos de prueba
 - [ ] 📄 Diagrama de la base de datos
@@ -457,18 +457,16 @@ flowchart LR
    | `preguntas_seguridad` | `id_pregunta`, `pregunta` (las 5 del combo de **05 · Registro**) |
    | `respuestas_seguridad` | `id_usuario` FK, `id_pregunta` FK, `respuesta_hash` |
    | `amistades` | `id_amistad`, `id_solicitante` FK, `id_receptor` FK, `estado` (`pendiente`/`aceptada`) |
-   | `mensajes_amigos` | `id_amistad` FK, `id_emisor` FK, `contenido`, `fecha` |
+   | `mensajes_amigos` | `id_amistad` FK, `id_emisor` FK, `contenido`, `fecha`, `entregado` (0/1) |
    | `grupos` | `id_grupo`, `nombre`, `id_dueno` FK |
    | `miembros_grupo` | `id_grupo` FK, `id_usuario` FK, `estado` (`invitado`/`aceptado`) |
    | `mensajes_grupo` | `id_grupo` FK, `id_emisor` FK, `contenido`, `fecha` |
-   | `bitacora` ⏳ | `fecha`, `evento` |
-
-   **Falta:** la tabla `bitacora` con su `BitacoraDAO` (la usa **04**) y una columna `entregado` en `mensajes_amigos` (la usa **10** para los mensajes a desconectados).
+   | `bitacora` | `fecha`, `evento` |
 
 2. Todas las FK llevan **`ON DELETE CASCADE`**. Así, al borrar un usuario se borran solas sus amistades, sus mensajes y sus membresías.
    - SQLite necesita `PRAGMA foreign_keys = ON;` **en cada conexión**. Si no, la cascada no funciona.
 3. **`BaseDatos`**: abre la conexión a `chat.db` y crea las tablas desde `schema.sql` si no existen.
-4. **DAOs** (`UsuarioDAO`, `SeguridadDAO`, `AmistadDAO`, `MensajeAmigoDAO`, `GrupoDAO` ya están; falta `BitacoraDAO`):
+4. **DAOs** (`UsuarioDAO`, `SeguridadDAO`, `AmistadDAO`, `MensajeAmigoDAO`, `GrupoDAO`, `BitacoraDAO`):
    - Usa siempre **`PreparedStatement`**, nunca concatenes texto, para evitar la inyección SQL.
    - Los métodos tienen nombres claros: `existe(usuario)`, `pendientesDe(usuario)`, `historial(a, b)`, `contarMiembros(grupo)`...
 5. **Modelos** (`comun/…/modelo/`): `Usuario`, `Mensaje`, `Grupo`, `Solicitud`. Son `Serializable` y **nunca** llevan el hash de la contraseña.
