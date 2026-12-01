@@ -1,5 +1,6 @@
 package chat.cliente.usuarios;
 
+import chat.cliente.amistades.Amistades;
 import chat.cliente.app.Conexion;
 import chat.comun.modelo.Usuario;
 import chat.comun.protocolo.Paquete;
@@ -74,27 +75,18 @@ public class VentanaUsuarios extends JFrame {
     private final JButton botonChatear = new JButton("Chatear");
     private final JButton botonAgregarAmigo = new JButton("Agregar amigo");
 
-    /**
-     * Qué hace el botón «Agregar amigo». Recibe el nombre del usuario elegido.
-     * Punto de integración con 09 · Amistades: cuando exista su clase {@code Amistades}, la línea
-     * de abajo se cambia por {@code accionAgregarAmigo = new Amistades(conexion)::enviarSolicitud;}
-     * (o se usa {@link #setAccionAgregarAmigo}). Aquí NO se implementa la lógica de amistades.
-     */
-    private transient Consumer<String> accionAgregarAmigo = this::amistadesNoDisponible;
+    /** Qué hace el botón «Agregar amigo»: manda la solicitud con {@link Amistades} (09 · Amistades). */
+    private final transient Consumer<String> accionAgregarAmigo;
 
     public VentanaUsuarios(Conexion conexion) {
         super("Usuarios · " + conexion.getUsuario());
         this.conexion = conexion;
         this.directorio = new DirectorioUsuarios(conexion.getUsuario());
+        this.accionAgregarAmigo = new Amistades(conexion)::enviarSolicitud;
 
         construirInterfaz();
         suscribirse();
         pedirLista();
-    }
-
-    /** Cambia lo que hace «Agregar amigo» (lo usa la integración con 09 · Amistades). */
-    public void setAccionAgregarAmigo(Consumer<String> accion) {
-        this.accionAgregarAmigo = accion;
     }
 
     // ---------------------------------------------------------------- interfaz
@@ -282,12 +274,5 @@ public class VentanaUsuarios extends JFrame {
     private void agregarAmigoSeleccionado() {
         String usuario = seleccionado();
         if (usuario != null) accionAgregarAmigo.accept(usuario);
-    }
-
-    /** Acción por defecto mientras 09 · Amistades no esté integrado. */
-    private void amistadesNoDisponible(String usuario) {
-        JOptionPane.showMessageDialog(this,
-                "La función de amistades todavía no está integrada.\nUsuario elegido: " + usuario,
-                "Agregar amigo", JOptionPane.INFORMATION_MESSAGE);
     }
 }
