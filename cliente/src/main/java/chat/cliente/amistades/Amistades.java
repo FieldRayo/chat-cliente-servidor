@@ -6,7 +6,7 @@ import chat.comun.protocolo.Tipo;
 
 /** Peticiones de amistad hacia el servidor. Las respuestas las muestra {@link VentanaNotificaciones}. */
 public class Amistades {
-    private final transient Conexion conexion;
+    private final Conexion conexion;
 
     public Amistades(Conexion conexion) {
         this.conexion = conexion;

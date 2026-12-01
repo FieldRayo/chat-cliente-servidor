@@ -11,6 +11,7 @@ import chat.servidor.nucleo.Servicio;
 import chat.servidor.nucleo.Sesiones;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 
 /**
  * Lógica de 09 · Amistades y notificaciones (servidor).
@@ -24,6 +25,9 @@ import java.io.Serializable;
  * </ul>
  * Contesta OK o ERROR a quien pidió y avisa a la otra persona con {@code NOTIFICACION}
  * (datos {@link Solicitud} para una solicitud nueva, String para un aviso de texto).
+ * Al aceptar o eliminar una amistad, además manda a los dos (si están conectados) un
+ * {@code LISTA_AMIGOS} sin que lo pidan, con su {@code ArrayList<Usuario>} de amigos actualizada,
+ * para que la ventana 2 (10 · Chat de amigos) se refresque.
  */
 public class AmistadesServicio implements Servicio {
     private final UsuarioDAO usuarios = new UsuarioDAO();
@@ -81,8 +85,12 @@ public class AmistadesServicio implements Servicio {
             remitente.enviar(Paquete.error(peticion, "Respuesta no válida."));
             return;
         }
-        String nombre = peticion.getPara();
-        Usuario solicitante = nombre == null ? null : usuarios.buscarPorNombre(nombre);
+        String nombre = nombreDe(peticion);
+        if (nombre == null) {
+            remitente.enviar(Paquete.error(peticion, "Elige la solicitud que quieres contestar."));
+            return;
+        }
+        Usuario solicitante = usuarios.buscarPorNombre(nombre);
         Solicitud pendiente = solicitante == null ? null : buscarPendiente(yo.getId(), solicitante.getId());
         if (pendiente == null) {
             remitente.enviar(Paquete.error(peticion, "No tienes una solicitud pendiente de " + nombre + "."));
@@ -99,6 +107,8 @@ public class AmistadesServicio implements Servicio {
         if (aceptar) {
             remitente.enviar(Paquete.ok(peticion, "Ahora eres amigo de " + otro + "."));
             avisarA(otro, yo.getNombreUsuario() + " aceptó tu solicitud de amistad.");
+            enviarAmigos(yo);
+            enviarAmigos(solicitante);
         } else {
             remitente.enviar(Paquete.ok(peticion, "Rechazaste la solicitud de " + otro + "."));
             avisarA(otro, yo.getNombreUsuario() + " rechazó tu solicitud de amistad.");
@@ -106,14 +116,35 @@ public class AmistadesServicio implements Servicio {
     }
 
     private void eliminar(Paquete peticion, ManejadorCliente remitente, Usuario yo) {
-        String nombre = peticion.getPara();
-        Usuario amigo = nombre == null ? null : usuarios.buscarPorNombre(nombre);
+        String nombre = nombreDe(peticion);
+        if (nombre == null) {
+            remitente.enviar(Paquete.error(peticion, "Elige al amigo que quieres eliminar."));
+            return;
+        }
+        Usuario amigo = usuarios.buscarPorNombre(nombre);
         if (amigo == null || !amistades.eliminarAmistad(yo.getId(), amigo.getId())) {
             remitente.enviar(Paquete.error(peticion, nombre + " no está en tu lista de amigos."));
             return;
         }
         remitente.enviar(Paquete.ok(peticion, amigo.getNombreUsuario() + " ya no es tu amigo."));
         avisarA(amigo.getNombreUsuario(), yo.getNombreUsuario() + " te eliminó de sus amigos.");
+        enviarAmigos(yo);
+        enviarAmigos(amigo);
+    }
+
+    /** {@code para} sin espacios, o null si viene vacío. */
+    private static String nombreDe(Paquete peticion) {
+        String para = peticion.getPara();
+        return para == null || para.isBlank() ? null : para.trim();
+    }
+
+    /** Manda a {@code u}, si está conectado, su lista de amigos actualizada con quién está conectado. */
+    private void enviarAmigos(Usuario u) {
+        ArrayList<Usuario> lista = new ArrayList<>(amistades.amigosDe(u.getId()));
+        for (Usuario amigo : lista) {
+            amigo.setConectado(Sesiones.estaConectado(amigo.getNombreUsuario()));
+        }
+        Sesiones.enviarA(u.getNombreUsuario(), new Paquete(Tipo.LISTA_AMIGOS, null, u.getNombreUsuario(), lista));
     }
 
     private Solicitud buscarPendiente(int idReceptor, int idSolicitante) {

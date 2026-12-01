@@ -1,7 +1,6 @@
 package chat.cliente.amistades;
 
 import chat.cliente.app.Conexion;
-import chat.cliente.usuarios.VentanaUsuarios;
 import chat.comun.modelo.Solicitud;
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
@@ -16,19 +15,17 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
-import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.FlowLayout;
-import java.awt.Frame;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
 /**
  * Lista de avisos: solicitudes de amistad (con Aceptar y Rechazar) y textos informativos.
  * Se crea una vez al iniciar sesión, oculta, y se muestra sola cuando llega algo nuevo.
- * Al crearse pide sus solicitudes pendientes y conecta el botón «Agregar amigo» de la ventana de usuarios.
+ * Al crearse pide sus solicitudes pendientes.
  */
 public class VentanaNotificaciones extends JFrame {
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
@@ -54,8 +51,6 @@ public class VentanaNotificaciones extends JFrame {
         Notificaciones.registrar(this);
 
         amistades.pedirPendientes();
-        // Después de que el menú termine de crear todas las ventanas, sin depender del orden.
-        SwingUtilities.invokeLater(this::conectarAgregarAmigo);
     }
 
     private void construirInterfaz() {
@@ -123,6 +118,8 @@ public class VentanaNotificaciones extends JFrame {
         String texto = String.valueOf(p.getDatos());
         modelo.addElement(new Aviso((p.esError() ? "Error: " : "") + texto, null, LocalTime.now()));
         if (p.esError()) {
+            // Si falló la respuesta, la solicitud que quité de la lista puede seguir pendiente: se vuelve a pedir.
+            if (p.getRespuestaA() == Tipo.RESPUESTA_AMISTAD) amistades.pedirPendientes();
             JOptionPane.showMessageDialog(isShowing() ? this : null, texto, "Amistades", JOptionPane.WARNING_MESSAGE);
         } else if (p.getRespuestaA() == Tipo.SOLICITUD_AMISTAD) {
             JOptionPane.showMessageDialog(isShowing() ? this : null, texto, "Amistades", JOptionPane.INFORMATION_MESSAGE);
@@ -149,13 +146,5 @@ public class VentanaNotificaciones extends JFrame {
             setVisible(true);
         }
         toFront();
-    }
-
-    private void conectarAgregarAmigo() {
-        for (Frame f : Frame.getFrames()) {
-            if (f instanceof VentanaUsuarios usuarios) {
-                usuarios.setAccionAgregarAmigo(amistades::enviarSolicitud);
-            }
-        }
     }
 }

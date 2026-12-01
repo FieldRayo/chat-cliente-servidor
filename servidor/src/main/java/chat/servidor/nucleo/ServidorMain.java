@@ -2,6 +2,7 @@ package chat.servidor.nucleo;
 
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
+import chat.servidor.amistades.AmistadesServicio;
 import chat.servidor.bd.BaseDatos;
 import chat.servidor.cuenta.CuentaServicio;
 import chat.servidor.gui.VentanaServidor;
@@ -42,6 +43,8 @@ public final class ServidorMain {
         CuentaServicio.registrarEn(despachador);                        // 07 · Recuperar acceso y eliminar cuenta
         despachador.registrar(new UsuariosServicio(),                   // 08 · Ventana 1: Usuarios
                 Tipo.LISTA_USUARIOS, Tipo.MSG_TEMPORAL);
+        despachador.registrar(new AmistadesServicio(),                  // 09 · Amistades y notificaciones
+                Tipo.SOLICITUD_AMISTAD, Tipo.RESPUESTA_AMISTAD, Tipo.ELIMINAR_AMIGO);
 
         // 4. Red: abre el puerto y atiende clientes.
         arrancar(despachador, Paquete.PUERTO);

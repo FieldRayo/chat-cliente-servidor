@@ -762,7 +762,7 @@ flowchart LR
 - [x] 💻 Chat temporal, solo con conectados
 - [x] 💻 Borrar el historial cuando el otro cierra sesión
 - [x] 💻 Cerrar ventana ≠ cerrar sesión
-- [ ] 💻 Botón "Agregar amigo" (usa lo de **09 · Amistades**)
+- [x] 💻 Botón "Agregar amigo" (usa lo de **09 · Amistades**)
 - [ ] 📄 Caso de uso: Enviar mensaje a un conectado
 - [ ] 📄 Diagrama de secuencia
 - [ ] 📄 Manual: Ventana de usuarios
@@ -806,7 +806,7 @@ flowchart LR
 
 </details>
 
-### 09 · Amistades y notificaciones —
+### 09 · Amistades y notificaciones — Chipu
 
 > 🎯 **Objetivo:** el ciclo completo de una amistad (solicitud, aceptar, rechazar, eliminar) y la **ventana de notificaciones**.
 >
@@ -814,10 +814,10 @@ flowchart LR
 >
 > 🔗 **Te necesitan:** **08 · Usuarios** (botón "Agregar amigo"), **10 · Chat de amigos** (lista de amigos) y **11 · Grupos** (las notificaciones de grupo) · **Dependes de:** **01 · Arquitectura**, **02 · Base de datos**, **03 · Servidor** y **06 · Login**.
 
-- [ ] 💻 Enviar solicitud de amistad
-- [ ] 💻 Aceptar o rechazar solicitud
-- [ ] 💻 Eliminar amigo
-- [ ] 💻 Ventana de notificaciones
+- [x] 💻 Enviar solicitud de amistad
+- [x] 💻 Aceptar o rechazar solicitud
+- [x] 💻 Eliminar amigo
+- [x] 💻 Ventana de notificaciones
 - [ ] 📄 Caso de uso: Enviar y aceptar solicitud
 - [ ] 📄 Diagrama de secuencia
 - [ ] 📄 Manual: Amigos y notificaciones
