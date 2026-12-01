@@ -36,8 +36,9 @@ public class DatosPrueba {
         amistades.aceptar(amistades.enviarSolicitud(beto, carla), carla);
         amistades.enviarSolicitud(diego, ana);
 
-        mensajesAmigos.guardar(ana, beto, "Hola Beto, ¿listo para la demo?");
-        mensajesAmigos.guardar(beto, ana, "Listo. Ya probé el login.");
+        // Ya leídos: si no, al entrar le aparecerían a beto y a ana como mensajes nuevos.
+        mensajesAmigos.marcarEntregado(mensajesAmigos.guardar(ana, beto, "Hola Beto, ¿listo para la demo?"));
+        mensajesAmigos.marcarEntregado(mensajesAmigos.guardar(beto, ana, "Listo. Ya probé el login."));
 
         int equipo = grupos.crear("Equipo CocoChat", ana, List.of(beto, carla));
         grupos.aceptarInvitacion(equipo, beto);

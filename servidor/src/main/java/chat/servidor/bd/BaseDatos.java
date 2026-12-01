@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -21,9 +22,26 @@ public final class BaseDatos {
             for (String sentencia : leerSchema()) {
                 st.executeUpdate(sentencia);
             }
+            agregarEntregadoSiFalta(st);
         } catch (SQLException e) {
             throw new BdException(e);
         }
+    }
+
+    /**
+     * Una chat.db creada antes de la columna {@code entregado} no la tiene: {@code CREATE TABLE IF NOT EXISTS}
+     * no cambia una tabla que ya existe. Se agrega, y los mensajes que ya estaban se dan por entregados.
+     */
+    private static void agregarEntregadoSiFalta(Statement st) throws SQLException {
+        try (ResultSet rs = st.executeQuery(
+                "SELECT 1 FROM pragma_table_info('mensajes_amigos') WHERE name = 'entregado'")) {
+            if (rs.next()) {
+                return;
+            }
+        }
+        st.executeUpdate("ALTER TABLE mensajes_amigos "
+                + "ADD COLUMN entregado INTEGER NOT NULL DEFAULT 0 CHECK (entregado IN (0, 1))");
+        st.executeUpdate("UPDATE mensajes_amigos SET entregado = 1");
     }
 
     /** SQLite no aplica las FK (ni la cascada) si no se activan en cada conexión. */

@@ -3,6 +3,7 @@ package chat.servidor.chatamigos;
 import chat.comun.modelo.Mensaje;
 import chat.comun.modelo.Usuario;
 import chat.comun.protocolo.Paquete;
+import chat.comun.protocolo.Tipo;
 import chat.servidor.bd.AmistadDAO;
 import chat.servidor.bd.MensajeAmigoDAO;
 import chat.servidor.bd.UsuarioDAO;
@@ -11,12 +12,6 @@ import chat.servidor.nucleo.Servicio;
 import chat.servidor.nucleo.Sesiones;
 
 import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Lógica de la Ventana 2: Chat de amigos (servidor).
@@ -31,9 +26,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *       {@code ArrayList<Mensaje>} con TODA la conversación guardada con ese amigo.</li>
  *   <li>{@code MSG_AMIGO}: {@code Paquete(MSG_AMIGO, de, para, texto)}. Se guarda SIEMPRE en la base de
  *       datos (este historial nunca se borra solo) y después se entrega: si el amigo está conectado le
- *       llega al momento, y si no, se queda pendiente hasta que inicie sesión. Al remitente se le
- *       contesta una sola vez: OK con {@code "entregado"} o {@code "pendiente"}, o ERROR si no se pudo
- *       guardar.</li>
+ *       llega al momento, y si no, queda con {@code entregado = 0} hasta que inicie sesión, aunque el
+ *       servidor se reinicie. Al remitente se le contesta una sola vez: OK con {@code "entregado"} o
+ *       {@code "pendiente"}, o ERROR si no se pudo guardar.</li>
  * </ul>
  *
  * <p><b>Diferencia con la Ventana 1</b> (08 · Usuarios): allí los mensajes son {@code MSG_TEMPORAL},
@@ -53,14 +48,6 @@ public class ChatAmigosServicio implements Servicio {
     private final UsuarioDAO usuarios = new UsuarioDAO();
     private final AmistadDAO amistades = new AmistadDAO();
     private final MensajeAmigoDAO mensajes = new MensajeAmigoDAO();
-
-    /**
-     * Mensajes guardados que todavía no se le han podido entregar a alguien porque estaba
-     * desconectado: nombre del destinatario -> paquetes en el orden en que se mandaron.
-     * El texto nunca se pierde (está en la base de datos); esto solo sirve para que al conectarse
-     * le aparezcan solos, sin tener que abrir el chat.
-     */
-    private final Map<String, List<Paquete>> pendientes = new ConcurrentHashMap<>();
 
     @Override
     public void atender(Paquete peticion, ManejadorCliente remitente) {
@@ -82,41 +69,42 @@ public class ChatAmigosServicio implements Servicio {
             return;
         }
         ArrayList<Usuario> lista = new ArrayList<>();
-        Set<String> nombres = new HashSet<>();
         for (Usuario amigo : amistades.amigosDe(yo.getId())) {
             // Sin correo: no hace falta para la ventana y es un dato privado.
             Usuario publico = new Usuario(amigo.getId(), amigo.getNombreUsuario(), null, amigo.isBloqueado());
             publico.setConectado(Sesiones.estaConectado(amigo.getNombreUsuario()));
             lista.add(publico);
-            nombres.add(amigo.getNombreUsuario());
         }
         remitente.enviar(Paquete.ok(peticion, lista));
 
         // La ventana 2 pide su lista al iniciar sesión: es el momento de soltarle lo pendiente.
-        entregarPendientes(peticion.getDe(), nombres);
+        entregarPendientes(yo.getNombreUsuario(), yo.getId());
     }
 
     /**
-     * Le entrega a {@code usuario} los mensajes que le llegaron mientras estaba desconectado.
-     * Los de quien ya no es su amigo se descartan: esa conversación se borró con la amistad.
+     * Le entrega al usuario los mensajes que le llegaron mientras estaba desconectado. Los de quien ya
+     * no es su amigo no salen: la conversación se borró con la amistad.
      */
-    private void entregarPendientes(String usuario, Set<String> amigos) {
-        List<Paquete> guardados = pendientes.remove(usuario);
-        if (guardados == null) {
-            return;
+    private void entregarPendientes(String usuario, int idUsuario) {
+        for (Mensaje m : mensajes.pendientesPara(idUsuario)) {
+            entregar(m.getId(), usuario, new Paquete(Tipo.MSG_AMIGO, m.getNombreEmisor(), usuario, m.getContenido()));
         }
-        for (int i = 0; i < guardados.size(); i++) {
-            Paquete mensaje = guardados.get(i);
-            if (!amigos.contains(mensaje.getDe())) {
-                continue;
-            }
-            if (!Sesiones.enviarA(usuario, mensaje)) {
-                // Se desconectó otra vez a media entrega: lo que falta se vuelve a guardar.
-                pendientes.computeIfAbsent(usuario, u -> new CopyOnWriteArrayList<>())
-                        .addAll(guardados.subList(i, guardados.size()));
-                return;
-            }
+    }
+
+    /**
+     * Envía un mensaje ya guardado si su destinatario está conectado. Primero lo marca como entregado en
+     * la BD: si al mismo tiempo se están repartiendo sus pendientes, solo uno de los dos lo envía.
+     * @return true si se envió
+     */
+    private boolean entregar(long idMensaje, String para, Paquete mensaje) {
+        if (!Sesiones.estaConectado(para) || !mensajes.marcarEntregado(idMensaje)) {
+            return false;
         }
+        if (Sesiones.enviarA(para, mensaje)) {
+            return true;
+        }
+        mensajes.marcarPendiente(idMensaje); // se desconectó justo ahora: le llegará en su próxima sesión
+        return false;
     }
 
     // ------------------------------------------------------------------ HISTORIAL_AMIGO
@@ -170,22 +158,14 @@ public class ChatAmigosServicio implements Servicio {
         }
 
         // Primero se guarda: aunque nadie lo reciba hoy, el historial de la ventana 2 no se pierde.
-        if (!mensajes.guardar(yo.getId(), otro.getId(), texto)) {
+        long idMensaje = mensajes.guardar(yo.getId(), otro.getId(), texto);
+        if (idMensaje < 0) {
             remitente.enviar(Paquete.error(peticion, "No se pudo guardar el mensaje."));
             return;
         }
 
-        boolean entregado = Sesiones.enviarA(para, peticion);
-        if (!entregado) {
-            pendientes.computeIfAbsent(para, u -> new CopyOnWriteArrayList<>()).add(peticion);
-        }
+        boolean entregado = entregar(idMensaje, para, peticion);
         // Una sola respuesta por mensaje, para que el cliente sepa cuál se entregó y cuál quedó esperando.
         remitente.enviar(Paquete.ok(peticion, entregado ? "entregado" : "pendiente"));
-    }
-
-    /** Para pruebas: cuántos mensajes están esperando a un usuario desconectado. */
-    public int pendientesDe(String usuario) {
-        List<Paquete> guardados = pendientes.get(usuario);
-        return guardados == null ? 0 : guardados.size();
     }
 }
