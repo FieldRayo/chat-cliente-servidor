@@ -37,7 +37,7 @@ public class UsuariosServicio implements Servicio {
     /** Largo máximo de un mensaje, para que nadie sature a otro cliente. */
     public static final int MAX_LONGITUD = 1000;
 
-    private final UsuarioDAO usuarios = new UsuarioDAO();
+    private static final UsuarioDAO USUARIOS = new UsuarioDAO();
 
     @Override
     public void atender(Paquete peticion, ManejadorCliente remitente) {
@@ -48,15 +48,31 @@ public class UsuariosServicio implements Servicio {
         }
     }
 
-    /** Todos los registrados, cada uno marcado como conectado o no. */
     private void responderLista(Paquete peticion, ManejadorCliente remitente) {
+        remitente.enviar(Paquete.ok(peticion, listaPublica()));
+    }
+
+    /**
+     * Manda a todos los conectados la lista de registrados actualizada (un {@code LISTA_USUARIOS} sin que lo
+     * pidan). La usan 05 · Registro al crear una cuenta y 07 · Cuenta al eliminarla, para que la ventana 1
+     * muestre siempre a todos los registrados.
+     */
+    public static void difundirLista() {
+        ArrayList<Usuario> lista = listaPublica();
+        for (String usuario : Sesiones.conectados()) {
+            Sesiones.enviarA(usuario, new Paquete(Tipo.LISTA_USUARIOS, null, usuario, lista));
+        }
+    }
+
+    /** Todos los registrados, cada uno marcado como conectado o no, sin correo. */
+    private static ArrayList<Usuario> listaPublica() {
         ArrayList<Usuario> lista = new ArrayList<>();
-        for (Usuario u : usuarios.listarTodos()) {
+        for (Usuario u : USUARIOS.listarTodos()) {
             Usuario publico = new Usuario(u.getId(), u.getNombreUsuario(), null, u.isBloqueado());
             publico.setConectado(Sesiones.estaConectado(u.getNombreUsuario()));
             lista.add(publico);
         }
-        remitente.enviar(Paquete.ok(peticion, lista));
+        return lista;
     }
 
     /** Valida y entrega el mensaje. Solo se entrega a un usuario conectado. */

@@ -30,6 +30,7 @@ import java.util.ArrayList;
  * para que la ventana 2 (10 · Chat de amigos) se refresque.
  */
 public class AmistadesServicio implements Servicio {
+    private static final AmistadDAO LISTAS = new AmistadDAO();
     private final UsuarioDAO usuarios = new UsuarioDAO();
     private final AmistadDAO amistades = new AmistadDAO();
 
@@ -138,9 +139,13 @@ public class AmistadesServicio implements Servicio {
         return para == null || para.isBlank() ? null : para.trim();
     }
 
-    /** Manda a {@code u}, si está conectado, su lista de amigos actualizada con quién está conectado. */
-    private void enviarAmigos(Usuario u) {
-        ArrayList<Usuario> lista = new ArrayList<>(amistades.amigosDe(u.getId()));
+    /**
+     * Manda a {@code u}, si está conectado, su lista de amigos actualizada con quién está conectado.
+     * También lo usa 07 · Cuenta para que los amigos de una cuenta eliminada dejen de verla.
+     */
+    public static void enviarAmigos(Usuario u) {
+        if (!Sesiones.estaConectado(u.getNombreUsuario())) return;
+        ArrayList<Usuario> lista = new ArrayList<>(LISTAS.amigosDe(u.getId()));
         for (Usuario amigo : lista) {
             amigo.setConectado(Sesiones.estaConectado(amigo.getNombreUsuario()));
         }

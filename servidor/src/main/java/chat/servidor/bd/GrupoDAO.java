@@ -172,6 +172,64 @@ public class GrupoDAO {
         return modificar("DELETE FROM grupos WHERE id_grupo = ?", idGrupo);
     }
 
+    /** Si el usuario está invitado (no aceptado), lo saca del grupo. @return true si estaba invitado */
+    public boolean rechazarInvitacion(int idGrupo, int idUsuario) {
+        return modificar("DELETE FROM miembros_grupo "
+                + "WHERE id_grupo = ? AND id_usuario = ? AND estado = 'invitado'", idGrupo, idUsuario);
+    }
+
+    /** Nombres de todos los del grupo, aceptados e invitados: a quienes hay que avisar de un cambio. */
+    public List<String> participantes(int idGrupo) {
+        return nombres("SELECT u.nombre_usuario FROM miembros_grupo m JOIN usuarios u ON u.id_usuario = m.id_usuario "
+                + "WHERE m.id_grupo = ? ORDER BY u.nombre_usuario", idGrupo);
+    }
+
+    /** Nombres de los invitados que todavía no contestan. */
+    public List<String> invitados(int idGrupo) {
+        return nombres("SELECT u.nombre_usuario FROM miembros_grupo m JOIN usuarios u ON u.id_usuario = m.id_usuario "
+                + "WHERE m.id_grupo = ? AND m.estado = 'invitado' ORDER BY u.nombre_usuario", idGrupo);
+    }
+
+    /**
+     * Quién se queda con el grupo si sale el dueño: el miembro aceptado más antiguo y, si no hay,
+     * el invitado más antiguo. @return su id, o -1 si no queda nadie
+     */
+    public int sucesor(int idGrupo, int idSaliente) {
+        String sql = "SELECT id_usuario FROM miembros_grupo WHERE id_grupo = ? AND id_usuario <> ? "
+                + "ORDER BY (estado = 'aceptado') DESC, fecha, id_usuario LIMIT 1";
+        try (Connection c = BaseDatos.obtenerConexion(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, idGrupo);
+            ps.setInt(2, idSaliente);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : -1;
+            }
+        } catch (SQLException e) {
+            throw new BdException(e);
+        }
+    }
+
+    /** El grupo pasa a {@code idNuevoDueno}, que queda como miembro aceptado. */
+    public void cambiarDueno(int idGrupo, int idNuevoDueno) {
+        modificar("UPDATE grupos SET id_dueno = ? WHERE id_grupo = ?", idNuevoDueno, idGrupo);
+        modificar("UPDATE miembros_grupo SET estado = 'aceptado' WHERE id_grupo = ? AND id_usuario = ?",
+                idGrupo, idNuevoDueno);
+    }
+
+    private List<String> nombres(String sql, int idGrupo) {
+        List<String> lista = new ArrayList<>();
+        try (Connection c = BaseDatos.obtenerConexion(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, idGrupo);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(rs.getString(1));
+                }
+            }
+            return lista;
+        } catch (SQLException e) {
+            throw new BdException(e);
+        }
+    }
+
    
     public List<Integer> eliminarGruposIncompletos() {
         String sql = "SELECT g.id_grupo FROM grupos g "

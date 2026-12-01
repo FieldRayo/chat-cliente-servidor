@@ -1,12 +1,17 @@
 package chat.cliente.app;
 
+import chat.cliente.amistades.VentanaNotificaciones;
+import chat.cliente.chatamigos.VentanaAmigos;
+import chat.cliente.cuenta.VentanaCuenta;
+import chat.cliente.grupos.VentanaGrupos;
+import chat.cliente.login.VentanaLogin;
+import chat.cliente.usuarios.VentanaUsuarios;
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
 import java.awt.Frame;
@@ -45,11 +50,11 @@ public class VentanaPrincipal extends JFrame {
 
         JPanel botones = new JPanel(new GridLayout(0, 1, 8, 8));
         botones.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
-        botones.add(boton("Usuarios", "chat.cliente.usuarios.VentanaUsuarios"));
-        botones.add(boton("Amigos", "chat.cliente.chatamigos.VentanaAmigos"));
-        botones.add(boton("Grupos", "chat.cliente.grupos.VentanaGrupos"));
-        botones.add(boton("Notificaciones", "chat.cliente.amistades.VentanaNotificaciones"));
-        botones.add(boton("Eliminar cuenta", "chat.cliente.cuenta.VentanaCuenta"));
+        botones.add(boton("Usuarios", new VentanaUsuarios(conexion)));
+        botones.add(boton("Amigos", new VentanaAmigos(conexion)));
+        botones.add(boton("Grupos", new VentanaGrupos(conexion)));
+        botones.add(boton("Notificaciones", new VentanaNotificaciones(conexion)));
+        botones.add(boton("Eliminar cuenta", new VentanaCuenta(conexion)));
         JButton salir = new JButton("Cerrar sesión");
         salir.addActionListener(e -> cerrarSesion());
         botones.add(salir);
@@ -68,19 +73,13 @@ public class VentanaPrincipal extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    /** Crea la ventana ya (oculta, escuchando) y el botón solo la muestra. */
-    private JButton boton(String texto, String clase) {
-        JFrame ventana = crear(clase, conexion);
-        if (ventana != null) ventana.setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
+    /** La ventana ya está creada (oculta, escuchando); el botón solo la muestra. */
+    private static JButton boton(String texto, JFrame ventana) {
+        ventana.setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
         JButton b = new JButton(texto);
         b.addActionListener(e -> {
-            if (ventana == null) {
-                JOptionPane.showMessageDialog(this, "Esta ventana todavía no está lista:\n" + clase,
-                        "Chat", JOptionPane.INFORMATION_MESSAGE);
-            } else {
-                ventana.setVisible(true);
-                ventana.toFront();
-            }
+            ventana.setVisible(true);
+            ventana.toFront();
         });
         return b;
     }
@@ -103,27 +102,6 @@ public class VentanaPrincipal extends JFrame {
     }
 
     static void abrirLogin(Conexion conexion) {
-        JFrame login = crear("chat.cliente.login.VentanaLogin", conexion);
-        if (login != null) {
-            login.setVisible(true);
-        } else {
-            // ponytail: sin login todavía (fase 1) se entra directo al menú para probar la red.
-            conexion.setUsuario("prueba");
-            new VentanaPrincipal(conexion).setVisible(true);
-        }
-    }
-
-    // ponytail: por reflexión para que Cliente.jar compile aunque un área no haya entregado su ventana.
-    // Cuando existan las 7 ventanas, cambiar por `new VentanaX(conexion)` directo.
-    private static JFrame crear(String clase, Conexion conexion) {
-        try {
-            return (JFrame) Class.forName(clase).getConstructor(Conexion.class).newInstance(conexion);
-        } catch (ClassNotFoundException e) {
-            System.err.println("Aún no existe " + clase);
-        } catch (ReflectiveOperationException | ClassCastException e) {
-            System.err.println(clase + " debe ser un JFrame con constructor público (Conexion):");
-            e.printStackTrace();
-        }
-        return null;
+        new VentanaLogin(conexion).setVisible(true);
     }
 }

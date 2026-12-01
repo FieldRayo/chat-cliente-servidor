@@ -6,6 +6,7 @@ import chat.servidor.bd.UsuarioDAO;
 import chat.servidor.nucleo.Eventos;
 import chat.servidor.nucleo.ManejadorCliente;
 import chat.servidor.nucleo.Servicio;
+import chat.servidor.usuarios.UsuariosServicio;
 import java.util.Map;
 
 /**
@@ -86,6 +87,7 @@ public class RegistroServicio implements Servicio {
         }
 
         Eventos.registrar("Usuario registrado: " + usuario);
+        UsuariosServicio.difundirLista(); // la ventana 1 de los conectados muestra al nuevo registrado
         return Paquete.ok(peticion, "Cuenta creada.");
     }
 
