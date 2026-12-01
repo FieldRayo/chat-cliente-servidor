@@ -4,6 +4,7 @@ import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
 import chat.servidor.amistades.AmistadesServicio;
 import chat.servidor.bd.BaseDatos;
+import chat.servidor.chatamigos.ChatAmigosServicio;
 import chat.servidor.cuenta.CuentaServicio;
 import chat.servidor.gui.VentanaServidor;
 import chat.servidor.login.LoginServicio;
@@ -45,6 +46,8 @@ public final class ServidorMain {
                 Tipo.LISTA_USUARIOS, Tipo.MSG_TEMPORAL);
         despachador.registrar(new AmistadesServicio(),                  // 09 · Amistades y notificaciones
                 Tipo.SOLICITUD_AMISTAD, Tipo.RESPUESTA_AMISTAD, Tipo.ELIMINAR_AMIGO);
+        despachador.registrar(new ChatAmigosServicio(),                 // 10 · Ventana 2: Chat de amigos
+                Tipo.MSG_AMIGO, Tipo.HISTORIAL_AMIGO, Tipo.LISTA_AMIGOS);
 
         // 4. Red: abre el puerto y atiende clientes.
         arrancar(despachador, Paquete.PUERTO);

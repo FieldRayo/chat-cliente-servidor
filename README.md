@@ -9,7 +9,7 @@
 ![SQLite](https://img.shields.io/badge/DB-SQLite-003B57?logo=sqlite&logoColor=white)
 ![Sockets](https://img.shields.io/badge/Red-Sockets%20TCP-6E4C9F)
 ![Equipo](https://img.shields.io/badge/equipo-11%20integrantes-blue)
-![Progreso](https://img.shields.io/badge/progreso-42%25-orange)
+![Progreso](https://img.shields.io/badge/progreso-46%25-orange)
 
 [Progreso](#-progreso) · [Evaluación](#-evaluación) · [Arquitectura](#️-arquitectura) · [Funcionalidad](#-funcionalidad) · [Estructura](#️-estructura-del-proyecto) · [Piezas clave](#-piezas-clave) · [Orden](#️-orden-de-desarrollo) · [Tareas](#-tareas-por-integrante) · [Cómo contribuir](#-cómo-contribuir)
 
@@ -34,8 +34,8 @@
 
 | | Avance |
 |---|---|
-| 🏁 **Total** | `████████░░░░░░░░░░░░` 42% &nbsp; (45/106 tareas) |
-| 💻 Código | `██████████████░░░░░░` 69% |
+| 🏁 **Total** | `█████████░░░░░░░░░░░` 46% &nbsp; (49/106 tareas) |
+| 💻 Código | `███████████████░░░░░` 76% |
 | 📄 Documentación | `███░░░░░░░░░░░░░░░░░` 15% |
 
 | Área | Responsable | 💻 Código | 📄 Docs | Total |
@@ -51,7 +51,7 @@
 | 07 · Recuperar acceso y eliminar cuenta | Fernando Rodríguez Sánchez | `██████████` 100% | `░░░░░░░░░░` 0% | `████░░░░░░` 43% |
 | 08 · Ventana 1: Usuarios | Jorge | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 56% |
 | 09 · Amistades y notificaciones | Chipu | `██████████` 100% | `░░░░░░░░░░` 0% | `█████░░░░░` 50% |
-| 10 · Ventana 2: Chat de amigos | Isaac Daniel Guzmán Chávez | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% |
+| 10 · Ventana 2: Chat de amigos | Isaac Daniel Guzmán Chávez | `████████░░` 80% | `░░░░░░░░░░` 0% | `████░░░░░░` 44% |
 | 11 · Ventana 3: Grupos | _sin asignar_ | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% |
 <!-- PROGRESO:FIN -->
 
@@ -865,10 +865,10 @@ flowchart LR
 >
 > 🔗 **Te necesitan:** **11 · Grupos**, porque las invitaciones a grupo llegan por tu chat · **Dependes de:** **01 · Arquitectura**, **02 · Base de datos**, **03 · Servidor** y **09 · Amistades**.
 
-- [ ] 💻 Lista de amigos con su estado
-- [ ] 💻 Chat persistente, separado del de la ventana 1
-- [ ] 💻 Mensajes a desconectados entregados al conectarse
-- [ ] 💻 Borrar la conversación al eliminar al amigo
+- [x] 💻 Lista de amigos con su estado
+- [x] 💻 Chat persistente, separado del de la ventana 1
+- [x] 💻 Mensajes a desconectados entregados al conectarse
+- [x] 💻 Borrar la conversación al eliminar al amigo
 - [ ] 💻 Invitación a grupo dentro del chat (usa lo de **11 · Grupos**)
 - [ ] 📄 Caso de uso: Enviar mensaje a un amigo desconectado
 - [ ] 📄 Diagrama de secuencia
