@@ -1,5 +1,7 @@
 package chat.cliente.chatamigos;
 
+import chat.cliente.amistades.Amistades;
+import chat.cliente.amistades.Notificaciones;
 import chat.cliente.app.Conexion;
 import chat.comun.modelo.Mensaje;
 import chat.comun.modelo.Usuario;
@@ -88,12 +90,8 @@ public class VentanaAmigos extends JFrame {
     private final JButton botonChatear = new JButton("Chatear");
     private final JButton botonEliminarAmigo = new JButton("Eliminar amigo");
 
-    /**
-     * Qué hace el botón «Eliminar amigo». Punto de integración con 09 · Amistades: cuando exista su
-     * clase {@code Amistades}, se llama a {@link #setAccionEliminarAmigo} con su método. Aquí NO se
-     * implementa la lógica de amistades.
-     */
-    private transient Consumer<String> accionEliminarAmigo = this::amistadesNoDisponible;
+    /** Qué hace el botón «Eliminar amigo»: lo pide con {@link Amistades} (09 · Amistades). */
+    private final transient Consumer<String> accionEliminarAmigo;
 
     /**
      * Qué hacer cuando el usuario contesta una invitación a grupo que llegó por este chat.
@@ -106,15 +104,11 @@ public class VentanaAmigos extends JFrame {
         super("Amigos · " + conexion.getUsuario());
         this.conexion = conexion;
         this.directorio = new DirectorioAmigos(conexion.getUsuario());
+        this.accionEliminarAmigo = new Amistades(conexion)::eliminarAmigo;
 
         construirInterfaz();
         suscribirse();
         pedirLista();
-    }
-
-    /** Cambia lo que hace «Eliminar amigo» (lo usa la integración con 09 · Amistades). */
-    public void setAccionEliminarAmigo(Consumer<String> accion) {
-        this.accionEliminarAmigo = accion;
     }
 
     /** Cambia qué pasa al contestar una invitación a grupo (lo usa la integración con 11 · Grupos). */
@@ -237,11 +231,14 @@ public class VentanaAmigos extends JFrame {
 
     /** Los avisos llegan en el hilo de Swing, así que se puede tocar la ventana directamente. */
     private void suscribirse() {
+        // La respuesta a nuestra petición (OK) o la lista que manda 09 · Amistades sin pedirla
+        // cuando se acepta o se elimina una amistad.
         conexion.alRecibir(Tipo.LISTA_AMIGOS, p -> {
             if (p.esError()) {
                 mostrarError(p);
-            } else if (p.esOk() && p.getDatos() instanceof List<?> datos) {
+            } else if (p.getDatos() instanceof List<?> datos) {
                 directorio.cargar(datos.stream().filter(Usuario.class::isInstance).map(Usuario.class::cast).toList());
+                olvidarExamigos();
                 chats.values().forEach(ChatAmigo::actualizarEstado);
                 dibujarListas();
             }
@@ -259,8 +256,7 @@ public class VentanaAmigos extends JFrame {
             } else if (p.getDe() != null && p.getDatos() instanceof String texto) {
                 ChatAmigo chat = abrirChat(p.getDe());
                 chat.mostrarRecibido(texto);
-                // 09 · Amistades: cuando exista su ventana, aquí va
-                // Notificaciones.mostrar("Mensaje nuevo de " + p.getDe());
+                if (!chat.isVisible()) Notificaciones.mostrar("Mensaje nuevo de " + p.getDe() + ".");
                 chat.avisarSinFoco();
             }
         });
@@ -276,18 +272,6 @@ public class VentanaAmigos extends JFrame {
                             .filter(Mensaje.class::isInstance).map(Mensaje.class::cast).toList());
                 }
             }
-        });
-
-        // Lo manda 09 · Amistades cuando se deshace una amistad: la conversación permanente se va con ella.
-        conexion.alRecibir(Tipo.ELIMINAR_AMIGO, p -> {
-            if (p.esError()) {
-                mostrarError(p);
-                return;
-            }
-            if (p.getDatos() instanceof String nombre) {
-                olvidarAmigo(nombre);
-            }
-            pedirLista();
         });
 
         // 11 · Grupos manda la invitación por el chat de amigos; aquí solo se muestra.
@@ -332,12 +316,16 @@ public class VentanaAmigos extends JFrame {
         }
     }
 
-    /** Ya no es mi amigo: desaparece de las listas y su conversación permanente se borra. */
-    private void olvidarAmigo(String nombre) {
-        directorio.quitar(nombre);
-        ChatAmigo chat = chats.remove(nombre);
-        if (chat != null) chat.cerrarYBorrar();
-        dibujarListas();
+    /**
+     * Quien ya no está en la lista dejó de ser mi amigo (lo eliminé o me eliminó): su conversación
+     * permanente se borró en el servidor, así que su chat se cierra y se olvida.
+     */
+    private void olvidarExamigos() {
+        chats.entrySet().removeIf(e -> {
+            if (directorio.esAmigo(e.getKey())) return false;
+            e.getValue().cerrarYBorrar();
+            return true;
+        });
     }
 
     private void mostrarError(Paquete p) {
@@ -370,13 +358,6 @@ public class VentanaAmigos extends JFrame {
                 "¿Eliminar a " + amigo + "?\nSe borrará para siempre la conversación que tienen aquí.",
                 "Eliminar amigo", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
         if (respuesta == JOptionPane.YES_OPTION) accionEliminarAmigo.accept(amigo);
-    }
-
-    /** Acción por defecto mientras 09 · Amistades no esté integrado. */
-    private void amistadesNoDisponible(String amigo) {
-        JOptionPane.showMessageDialog(this,
-                "La función de amistades todavía no está integrada.\nAmigo elegido: " + amigo,
-                "Eliminar amigo", JOptionPane.INFORMATION_MESSAGE);
     }
 
     /** Acción por defecto mientras 11 · Grupos no esté integrado. */

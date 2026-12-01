@@ -11,8 +11,10 @@ import chat.servidor.nucleo.Servicio;
 import chat.servidor.nucleo.Sesiones;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -39,15 +41,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * guardan en la tabla {@code mensajes_amigos} y llegan aunque el amigo esté desconectado. Son dos
  * historiales distintos con la misma persona.
  *
- * <p><b>Para activarlo</b>, 03 · Servidor agrega esta línea en {@code ServidorMain}, antes de arrancar:
- * <pre>
- * despachador.registrar(new ChatAmigosServicio(), Tipo.MSG_AMIGO, Tipo.HISTORIAL_AMIGO, Tipo.LISTA_AMIGOS);
- * </pre>
- *
- * <p><b>Nota sobre {@code LISTA_AMIGOS}:</b> mientras 09 · Amistades no esté asignado, este servicio
- * contesta esa lista con {@code AmistadDAO.amigosDe(...)} para que la ventana 2 se pueda probar. Cuando
- * 09 entregue su {@code AmistadesServicio}, se le quita {@code Tipo.LISTA_AMIGOS} a esta línea y se la
- * queda él (el {@code Despachador} no deja dos servicios para el mismo tipo).
+ * <p>Se registra en {@code ServidorMain} para {@code MSG_AMIGO}, {@code HISTORIAL_AMIGO} y
+ * {@code LISTA_AMIGOS}. Además, 09 · Amistades manda un {@code LISTA_AMIGOS} sin pedirlo a los dos
+ * usuarios cuando se acepta o se elimina una amistad.
  */
 public class ChatAmigosServicio implements Servicio {
 
@@ -86,26 +82,35 @@ public class ChatAmigosServicio implements Servicio {
             return;
         }
         ArrayList<Usuario> lista = new ArrayList<>();
+        Set<String> nombres = new HashSet<>();
         for (Usuario amigo : amistades.amigosDe(yo.getId())) {
             // Sin correo: no hace falta para la ventana y es un dato privado.
             Usuario publico = new Usuario(amigo.getId(), amigo.getNombreUsuario(), null, amigo.isBloqueado());
             publico.setConectado(Sesiones.estaConectado(amigo.getNombreUsuario()));
             lista.add(publico);
+            nombres.add(amigo.getNombreUsuario());
         }
         remitente.enviar(Paquete.ok(peticion, lista));
 
         // La ventana 2 pide su lista al iniciar sesión: es el momento de soltarle lo pendiente.
-        entregarPendientes(peticion.getDe());
+        entregarPendientes(peticion.getDe(), nombres);
     }
 
-    /** Le entrega a {@code usuario} los mensajes que le llegaron mientras estaba desconectado. */
-    private void entregarPendientes(String usuario) {
+    /**
+     * Le entrega a {@code usuario} los mensajes que le llegaron mientras estaba desconectado.
+     * Los de quien ya no es su amigo se descartan: esa conversación se borró con la amistad.
+     */
+    private void entregarPendientes(String usuario, Set<String> amigos) {
         List<Paquete> guardados = pendientes.remove(usuario);
         if (guardados == null) {
             return;
         }
         for (int i = 0; i < guardados.size(); i++) {
-            if (!Sesiones.enviarA(usuario, guardados.get(i))) {
+            Paquete mensaje = guardados.get(i);
+            if (!amigos.contains(mensaje.getDe())) {
+                continue;
+            }
+            if (!Sesiones.enviarA(usuario, mensaje)) {
                 // Se desconectó otra vez a media entrega: lo que falta se vuelve a guardar.
                 pendientes.computeIfAbsent(usuario, u -> new CopyOnWriteArrayList<>())
                         .addAll(guardados.subList(i, guardados.size()));

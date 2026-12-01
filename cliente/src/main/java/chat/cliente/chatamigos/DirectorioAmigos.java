@@ -55,13 +55,6 @@ class DirectorioAmigos {
         desconectados.add(nombre);
     }
 
-    /** Lo usa ELIMINAR_AMIGO: deja de ser amigo y desaparece de las dos listas. */
-    void quitar(String nombre) {
-        if (nombre == null) return;
-        conectados.remove(nombre);
-        desconectados.remove(nombre);
-    }
-
     boolean esAmigo(String nombre) {
         return conectados.contains(nombre) || desconectados.contains(nombre);
     }
