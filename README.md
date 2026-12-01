@@ -9,7 +9,7 @@
 ![SQLite](https://img.shields.io/badge/DB-SQLite-003B57?logo=sqlite&logoColor=white)
 ![Sockets](https://img.shields.io/badge/Red-Sockets%20TCP-6E4C9F)
 ![Equipo](https://img.shields.io/badge/equipo-11%20integrantes-blue)
-![Progreso](https://img.shields.io/badge/progreso-34%25-orange)
+![Progreso](https://img.shields.io/badge/progreso-39%25-orange)
 
 [Progreso](#-progreso) · [Evaluación](#-evaluación) · [Arquitectura](#️-arquitectura) · [Funcionalidad](#-funcionalidad) · [Estructura](#️-estructura-del-proyecto) · [Piezas clave](#-piezas-clave) · [Orden](#️-orden-de-desarrollo) · [Tareas](#-tareas-por-integrante) · [Cómo contribuir](#-cómo-contribuir)
 
@@ -34,8 +34,8 @@
 
 | | Avance |
 |---|---|
-| 🏁 **Total** | `███████░░░░░░░░░░░░░` 34% &nbsp; (36/106 tareas) |
-| 💻 Código | `████████████░░░░░░░░` 59% |
+| 🏁 **Total** | `████████░░░░░░░░░░░░` 39% &nbsp; (41/106 tareas) |
+| 💻 Código | `██████████████░░░░░░` 69% |
 | 📄 Documentación | `██░░░░░░░░░░░░░░░░░░` 8% |
 
 | Área | Responsable | 💻 Código | 📄 Docs | Total |
@@ -49,8 +49,8 @@
 | 05 · Registro | Mery Natalia Dávila González | `██████████` 100% | `░░░░░░░░░░` 0% | `█████░░░░░` 50% |
 | 06 · Inicio de sesión | Carlos Villalobos | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 56% |
 | 07 · Recuperar acceso y eliminar cuenta | Fernando Rodríguez Sánchez | `██████████` 100% | `░░░░░░░░░░` 0% | `████░░░░░░` 43% |
-| 08 · Ventana 1: Usuarios | Jorge | `████████░░` 80% | `░░░░░░░░░░` 0% | `████░░░░░░` 44% |
-| 09 · Amistades y notificaciones | _sin asignar_ | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% |
+| 08 · Ventana 1: Usuarios | Jorge | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 56% |
+| 09 · Amistades y notificaciones | Chipu | `██████████` 100% | `░░░░░░░░░░` 0% | `█████░░░░░` 50% |
 | 10 · Ventana 2: Chat de amigos | Isaac Daniel Guzmán Chávez | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% |
 | 11 · Ventana 3: Grupos | _sin asignar_ | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% |
 <!-- PROGRESO:FIN -->
@@ -762,7 +762,7 @@ flowchart LR
 - [x] 💻 Chat temporal, solo con conectados
 - [x] 💻 Borrar el historial cuando el otro cierra sesión
 - [x] 💻 Cerrar ventana ≠ cerrar sesión
-- [ ] 💻 Botón "Agregar amigo" (usa lo de **09 · Amistades**)
+- [x] 💻 Botón "Agregar amigo" (usa lo de **09 · Amistades**)
 - [ ] 📄 Caso de uso: Enviar mensaje a un conectado
 - [ ] 📄 Diagrama de secuencia
 - [ ] 📄 Manual: Ventana de usuarios
@@ -806,7 +806,7 @@ flowchart LR
 
 </details>
 
-### 09 · Amistades y notificaciones —
+### 09 · Amistades y notificaciones — Chipu
 
 > 🎯 **Objetivo:** el ciclo completo de una amistad (solicitud, aceptar, rechazar, eliminar) y la **ventana de notificaciones**.
 >
@@ -814,10 +814,10 @@ flowchart LR
 >
 > 🔗 **Te necesitan:** **08 · Usuarios** (botón "Agregar amigo"), **10 · Chat de amigos** (lista de amigos) y **11 · Grupos** (las notificaciones de grupo) · **Dependes de:** **01 · Arquitectura**, **02 · Base de datos**, **03 · Servidor** y **06 · Login**.
 
-- [ ] 💻 Enviar solicitud de amistad
-- [ ] 💻 Aceptar o rechazar solicitud
-- [ ] 💻 Eliminar amigo
-- [ ] 💻 Ventana de notificaciones
+- [x] 💻 Enviar solicitud de amistad
+- [x] 💻 Aceptar o rechazar solicitud
+- [x] 💻 Eliminar amigo
+- [x] 💻 Ventana de notificaciones
 - [ ] 📄 Caso de uso: Enviar y aceptar solicitud
 - [ ] 📄 Diagrama de secuencia
 - [ ] 📄 Manual: Amigos y notificaciones
