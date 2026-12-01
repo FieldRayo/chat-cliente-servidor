@@ -209,10 +209,12 @@ public class VentanaUsuarios extends JFrame {
 
     /** Los avisos llegan en el hilo de Swing, así que se puede tocar la ventana directamente. */
     private void suscribirse() {
+        // La respuesta a nuestra petición (OK) o la lista que difunde el servidor cuando alguien se registra
+        // o elimina su cuenta.
         conexion.alRecibir(Tipo.LISTA_USUARIOS, p -> {
             if (p.esError()) {
                 mostrarError(p);
-            } else if (p.esOk() && p.getDatos() instanceof List<?> datos) {
+            } else if (p.getDatos() instanceof List<?> datos) {
                 directorio.cargar(datos.stream().filter(Usuario.class::isInstance).map(Usuario.class::cast).toList());
                 dibujarListas();
             }

@@ -4,22 +4,27 @@ import chat.comun.modelo.Grupo;
 import chat.comun.modelo.Usuario;
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
+import chat.servidor.amistades.AmistadesServicio;
 import chat.servidor.bd.AmistadDAO;
 import chat.servidor.bd.BdException;
 import chat.servidor.bd.GrupoDAO;
 import chat.servidor.bd.SeguridadDAO;
 import chat.servidor.bd.UsuarioDAO;
+import chat.servidor.grupos.GruposServicio;
 import chat.servidor.nucleo.Despachador;
 import chat.servidor.nucleo.Eventos;
 import chat.servidor.nucleo.ManejadorCliente;
 import chat.servidor.nucleo.Servicio;
 import chat.servidor.nucleo.Sesiones;
 import chat.servidor.registro.Hash;
+import chat.servidor.usuarios.UsuariosServicio;
 
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** Recuperación de acceso y eliminación de la cuenta que inició sesión. */
@@ -109,9 +114,14 @@ public final class CuentaServicio implements Servicio {
 
         int id = usuario.getId();
         List<Usuario> amigos = amistades.amigosDe(id);
-        List<Integer> gruposAjenos = Stream.concat(grupos.gruposDe(id).stream(), grupos.invitacionesDe(id).stream())
+        List<Grupo> susGrupos = Stream.concat(grupos.gruposDe(id).stream(), grupos.invitacionesDe(id).stream()).toList();
+        List<Integer> gruposAjenos = susGrupos.stream()
                 .filter(grupo -> grupo.getIdDueno() != id)
                 .map(Grupo::getId).toList();
+        // A quiénes hay que refrescarles la ventana 3: sus grupos propios se van con la cascada.
+        Set<String> enSusGrupos = new LinkedHashSet<>();
+        susGrupos.forEach(grupo -> enSusGrupos.addAll(grupos.participantes(grupo.getId())));
+        enSusGrupos.remove(nombre);
         if (!usuarios.eliminar(id)) {
             remitente.enviar(Paquete.error(peticion, "La cuenta ya no está disponible."));
             return;
@@ -122,9 +132,7 @@ public final class CuentaServicio implements Servicio {
         String mensaje = "Tu cuenta fue eliminada.";
         try {
             for (int idGrupo : gruposAjenos) {
-                if (grupos.contarMiembros(idGrupo) < GrupoDAO.MINIMO_MIEMBROS) {
-                    grupos.eliminar(idGrupo);
-                }
+                GruposServicio.revisarMinimo(idGrupo); // si quedan menos de 3, lo elimina y avisa
             }
         } catch (BdException e) {
             Eventos.registrar("No se pudo completar la revisión de grupos después de eliminar " + nombre);
@@ -132,10 +140,13 @@ public final class CuentaServicio implements Servicio {
         }
 
         remitente.cerrarSesion();
+        UsuariosServicio.difundirLista();
         for (Usuario amigo : amigos) {
             Sesiones.enviarA(amigo.getNombreUsuario(), new Paquete(Tipo.NOTIFICACION, null,
                     amigo.getNombreUsuario(), nombre + " eliminó su cuenta."));
+            AmistadesServicio.enviarAmigos(amigo);
         }
+        GruposServicio.actualizarListas(enSusGrupos);
         remitente.enviar(Paquete.ok(peticion, mensaje));
     }
 

@@ -3,6 +3,8 @@ package chat.cliente.chatamigos;
 import chat.cliente.amistades.Amistades;
 import chat.cliente.amistades.Notificaciones;
 import chat.cliente.app.Conexion;
+import chat.cliente.grupos.Grupos;
+import chat.comun.modelo.Grupo;
 import chat.comun.modelo.Mensaje;
 import chat.comun.modelo.Usuario;
 import chat.comun.protocolo.Paquete;
@@ -93,27 +95,19 @@ public class VentanaAmigos extends JFrame {
     /** Qué hace el botón «Eliminar amigo»: lo pide con {@link Amistades} (09 · Amistades). */
     private final transient Consumer<String> accionEliminarAmigo;
 
-    /**
-     * Qué hacer cuando el usuario contesta una invitación a grupo que llegó por este chat.
-     * Punto de integración con 11 · Grupos: recibe el paquete {@code GRUPO_INVITAR} original y
-     * {@code true} si la aceptó. La respuesta al servidor la manda Grupos, no esta ventana.
-     */
-    private transient BiConsumer<Paquete, Boolean> accionRespuestaGrupo = this::gruposNoDisponible;
+    /** Qué hacer al contestar una invitación a grupo que llegó por este chat: la manda 11 · Grupos. */
+    private final transient BiConsumer<Paquete, Boolean> accionRespuestaGrupo;
 
     public VentanaAmigos(Conexion conexion) {
         super("Amigos · " + conexion.getUsuario());
         this.conexion = conexion;
         this.directorio = new DirectorioAmigos(conexion.getUsuario());
         this.accionEliminarAmigo = new Amistades(conexion)::eliminarAmigo;
+        this.accionRespuestaGrupo = new Grupos(conexion)::responderInvitacion;
 
         construirInterfaz();
         suscribirse();
         pedirLista();
-    }
-
-    /** Cambia qué pasa al contestar una invitación a grupo (lo usa la integración con 11 · Grupos). */
-    public void setAccionRespuestaGrupo(BiConsumer<Paquete, Boolean> accion) {
-        this.accionRespuestaGrupo = accion;
     }
 
     // ---------------------------------------------------------------- interfaz
@@ -274,11 +268,11 @@ public class VentanaAmigos extends JFrame {
             }
         });
 
-        // 11 · Grupos manda la invitación por el chat de amigos; aquí solo se muestra.
+        // 11 · Grupos manda la invitación por el chat de amigos (de = dueño, datos = Grupo); aquí se muestra.
         conexion.alRecibir(Tipo.GRUPO_INVITAR, p -> {
-            if (p.esOk() || p.esError() || p.getDe() == null) return;
+            if (p.esOk() || p.esError() || p.getDe() == null || !(p.getDatos() instanceof Grupo grupo)) return;
             ChatAmigo chat = abrirChat(p.getDe());
-            chat.mostrarInvitacionGrupo(String.valueOf(p.getDatos()),
+            chat.mostrarInvitacionGrupo(p.getDe() + " te invita al grupo «" + grupo.getNombre() + "»",
                     acepto -> accionRespuestaGrupo.accept(p, acepto));
         });
     }
@@ -358,13 +352,5 @@ public class VentanaAmigos extends JFrame {
                 "¿Eliminar a " + amigo + "?\nSe borrará para siempre la conversación que tienen aquí.",
                 "Eliminar amigo", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
         if (respuesta == JOptionPane.YES_OPTION) accionEliminarAmigo.accept(amigo);
-    }
-
-    /** Acción por defecto mientras 11 · Grupos no esté integrado. */
-    private void gruposNoDisponible(Paquete invitacion, Boolean acepto) {
-        JOptionPane.showMessageDialog(this,
-                "La función de grupos todavía no está integrada.\n"
-                        + "Tu respuesta fue: " + (Boolean.TRUE.equals(acepto) ? "Aceptar" : "Rechazar"),
-                "Invitación a grupo", JOptionPane.INFORMATION_MESSAGE);
     }
 }
