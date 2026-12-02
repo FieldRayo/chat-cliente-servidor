@@ -505,9 +505,9 @@ flowchart LR
 - [x] 💻 Enrutamiento de mensajes C1 → servidor → C3
 - [x] 💻 Aviso a todos cuando alguien se conecta o desconecta
 - [x] 💻 Manejo de desconexiones abruptas
-- [ ] 📄 Caso de uso: Enrutar mensaje
-- [ ] 📄 Diagrama de secuencia
-- [ ] 📄 Conclusión
+- [x] 📄 Caso de uso: Enrutar mensaje
+- [x] 📄 Diagrama de secuencia
+- [x] 📄 Conclusión
 
 <details>
 <summary><b>📖 Guía detallada: qué tienes que hacer</b></summary>
