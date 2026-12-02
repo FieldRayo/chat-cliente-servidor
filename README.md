@@ -9,7 +9,7 @@
 ![SQLite](https://img.shields.io/badge/DB-SQLite-003B57?logo=sqlite&logoColor=white)
 ![Sockets](https://img.shields.io/badge/Red-Sockets%20TCP-6E4C9F)
 ![Equipo](https://img.shields.io/badge/equipo-11%20integrantes-blue)
-![Progreso](https://img.shields.io/badge/progreso-64%25-orange)
+![Progreso](https://img.shields.io/badge/progreso-97%25-yellow)
 
 [Progreso](#-progreso) · [Evaluación](#-evaluación) · [Arquitectura](#️-arquitectura) · [Funcionalidad](#-funcionalidad) · [Estructura](#️-estructura-del-proyecto) · [Piezas clave](#-piezas-clave) · [Orden](#️-orden-de-desarrollo) · [Tareas](#-tareas-por-integrante) · [Cómo contribuir](#-cómo-contribuir)
 
@@ -34,25 +34,25 @@
 
 | | Avance |
 |---|---|
-| 🏁 **Total** | `█████████████░░░░░░░` 64% &nbsp; (68/106 tareas) |
+| 🏁 **Total** | `███████████████████░` 97% &nbsp; (103/106 tareas) |
 | 💻 Código | `███████████████████░` 94% |
-| 📄 Documentación | `███████░░░░░░░░░░░░░` 33% |
+| 📄 Documentación | `████████████████████` 100% |
 
 | Área | Responsable | 💻 Código | 📄 Docs | Total |
 |---|---|---|---|---|
-| 🎯 Hitos | Todo el equipo | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% |
-| 00 · Documentación general | Jesus Emir Ayala Rayo | — | `████████░░` 75% | `████████░░` 75% |
+| 🎯 Hitos | Todo el equipo | `░░░░░░░░░░` 0% | `██████████` 100% | `████░░░░░░` 40% |
+| 00 · Documentación general | Jesus Emir Ayala Rayo | — | `██████████` 100% | `██████████` 100% ✅ |
 | 01 · Arquitectura e integración | Jesus Emir Ayala Rayo | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
-| 02 · Base de datos | Sergio Luis Soto Pulido | `██████████` 100% | `░░░░░░░░░░` 0% | `█████░░░░░` 50% |
-| 03 · Núcleo del servidor | Scarlett Martinez Lorence | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 62% |
+| 02 · Base de datos | Sergio Luis Soto Pulido | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
+| 03 · Núcleo del servidor | Scarlett Martinez Lorence | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
 | 04 · Ventana del servidor | Jehu Uribe Bermúdez | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
 | 05 · Registro | Mery Natalia Dávila González | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
-| 06 · Inicio de sesión | Carlos Villalobos | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 56% |
-| 07 · Recuperar acceso y eliminar cuenta | Fernando Rodríguez Sánchez | `██████████` 100% | `░░░░░░░░░░` 0% | `████░░░░░░` 43% |
-| 08 · Ventana 1: Usuarios | Jorge | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 56% |
-| 09 · Amistades y notificaciones | Chipu | `██████████` 100% | `░░░░░░░░░░` 0% | `█████░░░░░` 50% |
-| 10 · Ventana 2: Chat de amigos | Isaac Daniel Guzmán Chávez | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 56% |
-| 11 · Ventana 3: Grupos | _sin asignar_ | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 60% |
+| 06 · Inicio de sesión | Carlos Villalobos | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
+| 07 · Recuperar acceso y eliminar cuenta | Fernando Rodríguez Sánchez | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
+| 08 · Ventana 1: Usuarios | Jorge | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
+| 09 · Amistades y notificaciones | Chipu | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
+| 10 · Ventana 2: Chat de amigos | Isaac Daniel Guzmán Chávez | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
+| 11 · Ventana 3: Grupos | _sin asignar_ | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
 <!-- PROGRESO:FIN -->
 
 ## 🧮 Evaluación
