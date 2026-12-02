@@ -9,7 +9,7 @@
 ![SQLite](https://img.shields.io/badge/DB-SQLite-003B57?logo=sqlite&logoColor=white)
 ![Sockets](https://img.shields.io/badge/Red-Sockets%20TCP-6E4C9F)
 ![Equipo](https://img.shields.io/badge/equipo-11%20integrantes-blue)
-![Progreso](https://img.shields.io/badge/progreso-64%25-orange)
+![Progreso](https://img.shields.io/badge/progreso-97%25-yellow)
 
 [Progreso](#-progreso) · [Evaluación](#-evaluación) · [Arquitectura](#️-arquitectura) · [Funcionalidad](#-funcionalidad) · [Estructura](#️-estructura-del-proyecto) · [Piezas clave](#-piezas-clave) · [Orden](#️-orden-de-desarrollo) · [Tareas](#-tareas-por-integrante) · [Cómo contribuir](#-cómo-contribuir)
 
@@ -34,25 +34,25 @@
 
 | | Avance |
 |---|---|
-| 🏁 **Total** | `█████████████░░░░░░░` 64% &nbsp; (68/106 tareas) |
+| 🏁 **Total** | `███████████████████░` 97% &nbsp; (103/106 tareas) |
 | 💻 Código | `███████████████████░` 94% |
-| 📄 Documentación | `███████░░░░░░░░░░░░░` 33% |
+| 📄 Documentación | `████████████████████` 100% |
 
 | Área | Responsable | 💻 Código | 📄 Docs | Total |
 |---|---|---|---|---|
-| 🎯 Hitos | Todo el equipo | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% |
-| 00 · Documentación general | Jesus Emir Ayala Rayo | — | `████████░░` 75% | `████████░░` 75% |
+| 🎯 Hitos | Todo el equipo | `░░░░░░░░░░` 0% | `██████████` 100% | `████░░░░░░` 40% |
+| 00 · Documentación general | Jesus Emir Ayala Rayo | — | `██████████` 100% | `██████████` 100% ✅ |
 | 01 · Arquitectura e integración | Jesus Emir Ayala Rayo | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
-| 02 · Base de datos | Sergio Luis Soto Pulido | `██████████` 100% | `░░░░░░░░░░` 0% | `█████░░░░░` 50% |
-| 03 · Núcleo del servidor | Scarlett Martinez Lorence | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 62% |
+| 02 · Base de datos | Sergio Luis Soto Pulido | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
+| 03 · Núcleo del servidor | Scarlett Martinez Lorence | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
 | 04 · Ventana del servidor | Jehu Uribe Bermúdez | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
 | 05 · Registro | Mery Natalia Dávila González | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
-| 06 · Inicio de sesión | Carlos Villalobos | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 56% |
-| 07 · Recuperar acceso y eliminar cuenta | Fernando Rodríguez Sánchez | `██████████` 100% | `░░░░░░░░░░` 0% | `████░░░░░░` 43% |
-| 08 · Ventana 1: Usuarios | Jorge | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 56% |
-| 09 · Amistades y notificaciones | Chipu | `██████████` 100% | `░░░░░░░░░░` 0% | `█████░░░░░` 50% |
-| 10 · Ventana 2: Chat de amigos | Isaac Daniel Guzmán Chávez | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 56% |
-| 11 · Ventana 3: Grupos | _sin asignar_ | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 60% |
+| 06 · Inicio de sesión | Carlos Villalobos | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
+| 07 · Recuperar acceso y eliminar cuenta | Fernando Rodríguez Sánchez | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
+| 08 · Ventana 1: Usuarios | Jorge | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
+| 09 · Amistades y notificaciones | Chipu | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
+| 10 · Ventana 2: Chat de amigos | Isaac Daniel Guzmán Chávez | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
+| 11 · Ventana 3: Grupos | _sin asignar_ | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
 <!-- PROGRESO:FIN -->
 
 ## 🧮 Evaluación
@@ -286,8 +286,8 @@ flowchart LR
 - [ ] 💻 Mensaje entre dos usuarios en **dos computadoras** (mínimo para calificar)
 - [ ] 💻 Prueba de todas las funciones en la red del salón
 - [ ] 💻 Ensayo de la entrega con el equipo completo
-- [ ] 📄 PDF de documentación técnica terminado
-- [ ] 📄 PDF de manual de usuario terminado
+- [x] 📄 PDF de documentación técnica terminado
+- [x] 📄 PDF de manual de usuario terminado
 
 <details>
 <summary><b>📖 Guía detallada: qué tienes que hacer</b></summary>
@@ -331,11 +331,11 @@ flowchart LR
 - [x] 📄 Portada (Parte 1 y Parte 2)
 - [x] 📄 Índice (Parte 1 y Parte 2)
 - [x] 📄 Problemática desarrollada
-- [ ] 📄 Diagrama de clases integrado
+- [x] 📄 Diagrama de clases integrado
 - [x] 📄 Descripción del sistema como producto
 - [x] 📄 Requisitos mínimos
 - [x] 📄 Proceso de instalación
-- [ ] 📄 Armado final del PDF
+- [x] 📄 Armado final del PDF
 
 <details>
 <summary><b>📖 Guía detallada: qué tienes que hacer</b></summary>
@@ -440,10 +440,10 @@ flowchart LR
 - [x] 💻 DAOs para que nadie escriba SQL suelto
 - [x] 💻 Borrado en cascada (`ON DELETE CASCADE`)
 - [x] 💻 Datos de prueba
-- [ ] 📄 Diagrama de la base de datos
-- [ ] 📄 Caso de uso: Eliminar cuenta
-- [ ] 📄 Diagrama de secuencia
-- [ ] 📄 Conclusión
+- [x] 📄 Diagrama de la base de datos
+- [x] 📄 Caso de uso: Eliminar cuenta
+- [x] 📄 Diagrama de secuencia
+- [x] 📄 Conclusión
 
 <details>
 <summary><b>📖 Guía detallada: qué tienes que hacer</b></summary>
@@ -505,9 +505,9 @@ flowchart LR
 - [x] 💻 Enrutamiento de mensajes C1 → servidor → C3
 - [x] 💻 Aviso a todos cuando alguien se conecta o desconecta
 - [x] 💻 Manejo de desconexiones abruptas
-- [ ] 📄 Caso de uso: Enrutar mensaje
-- [ ] 📄 Diagrama de secuencia
-- [ ] 📄 Conclusión
+- [x] 📄 Caso de uso: Enrutar mensaje
+- [x] 📄 Diagrama de secuencia
+- [x] 📄 Conclusión
 
 <details>
 <summary><b>📖 Guía detallada: qué tienes que hacer</b></summary>
@@ -661,10 +661,10 @@ flowchart LR
 - [x] 💻 Bloqueo al tercer intento fallido
 - [x] 💻 Mandar al registro si el usuario no existe
 - [x] 💻 Impedir dos sesiones abiertas con el mismo usuario
-- [ ] 📄 Caso de uso: Iniciar sesión
-- [ ] 📄 Diagrama de secuencia
-- [ ] 📄 Manual: Inicio de sesión
-- [ ] 📄 Conclusión
+- [x] 📄 Caso de uso: Iniciar sesión
+- [x] 📄 Diagrama de secuencia
+- [x] 📄 Manual: Inicio de sesión
+- [x] 📄 Conclusión
 
 <details>
 <summary><b>📖 Guía detallada: qué tienes que hacer</b></summary>
@@ -709,10 +709,10 @@ flowchart LR
 - [x] 💻 Ventana de recuperación con pregunta de seguridad
 - [x] 💻 Restablecer contraseña y desbloquear
 - [x] 💻 Botón "Eliminar mi cuenta" con confirmación
-- [ ] 📄 Caso de uso: Recuperar acceso
-- [ ] 📄 Diagrama de secuencia
-- [ ] 📄 Manual: Recuperar acceso y eliminar cuenta
-- [ ] 📄 Conclusión
+- [x] 📄 Caso de uso: Recuperar acceso
+- [x] 📄 Diagrama de secuencia
+- [x] 📄 Manual: Recuperar acceso y eliminar cuenta
+- [x] 📄 Conclusión
 
 <details>
 <summary><b>📖 Guía detallada: qué tienes que hacer</b></summary>
@@ -761,10 +761,10 @@ flowchart LR
 - [x] 💻 Borrar el historial cuando el otro cierra sesión
 - [x] 💻 Cerrar ventana ≠ cerrar sesión
 - [x] 💻 Botón "Agregar amigo" (usa lo de **09 · Amistades**)
-- [ ] 📄 Caso de uso: Enviar mensaje a un conectado
-- [ ] 📄 Diagrama de secuencia
-- [ ] 📄 Manual: Ventana de usuarios
-- [ ] 📄 Conclusión
+- [x] 📄 Caso de uso: Enviar mensaje a un conectado
+- [x] 📄 Diagrama de secuencia
+- [x] 📄 Manual: Ventana de usuarios
+- [x] 📄 Conclusión
 
 <details>
 <summary><b>📖 Guía detallada: qué tienes que hacer</b></summary>
@@ -816,10 +816,10 @@ flowchart LR
 - [x] 💻 Aceptar o rechazar solicitud
 - [x] 💻 Eliminar amigo
 - [x] 💻 Ventana de notificaciones
-- [ ] 📄 Caso de uso: Enviar y aceptar solicitud
-- [ ] 📄 Diagrama de secuencia
-- [ ] 📄 Manual: Amigos y notificaciones
-- [ ] 📄 Conclusión
+- [x] 📄 Caso de uso: Enviar y aceptar solicitud
+- [x] 📄 Diagrama de secuencia
+- [x] 📄 Manual: Amigos y notificaciones
+- [x] 📄 Conclusión
 
 <details>
 <summary><b>📖 Guía detallada: qué tienes que hacer</b></summary>
@@ -868,10 +868,10 @@ flowchart LR
 - [x] 💻 Mensajes a desconectados entregados al conectarse
 - [x] 💻 Borrar la conversación al eliminar al amigo
 - [x] 💻 Invitación a grupo dentro del chat (usa lo de **11 · Grupos**)
-- [ ] 📄 Caso de uso: Enviar mensaje a un amigo desconectado
-- [ ] 📄 Diagrama de secuencia
-- [ ] 📄 Manual: Chat de amigos
-- [ ] 📄 Conclusión
+- [x] 📄 Caso de uso: Enviar mensaje a un amigo desconectado
+- [x] 📄 Diagrama de secuencia
+- [x] 📄 Manual: Chat de amigos
+- [x] 📄 Conclusión
 
 <details>
 <summary><b>📖 Guía detallada: qué tienes que hacer</b></summary>
@@ -923,10 +923,10 @@ flowchart LR
 - [x] 💻 Dueño: agregar, quitar, renombrar, eliminar
 - [x] 💻 Salir del grupo
 - [x] 💻 Eliminar el grupo si quedan menos de 3
-- [ ] 📄 Caso de uso: Crear grupo e invitar amigos
-- [ ] 📄 Diagrama de secuencia
-- [ ] 📄 Manual: Grupos
-- [ ] 📄 Conclusión
+- [x] 📄 Caso de uso: Crear grupo e invitar amigos
+- [x] 📄 Diagrama de secuencia
+- [x] 📄 Manual: Grupos
+- [x] 📄 Conclusión
 
 <details>
 <summary><b>📖 Guía detallada: qué tienes que hacer</b></summary>
