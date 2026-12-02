@@ -24,7 +24,8 @@
 > - Hay **una sola oportunidad** de entrega.
 > - Mientras califican a un equipo, el otro no está presente.
 >
-> 📝 **Documentación:** [Parte 1, técnica](https://docs.google.com/document/d/1jrqyue062hBdZg8UxoYzg9ZF91PVpjQCReckpmSkTxU/edit?tab=t.0) · [Parte 2, manual de usuario](https://docs.google.com/document/d/1z9OzryCyVB0iSMNRN0eGJvV00Gp6TCn5K5AyRN0jGhs/edit?tab=t.0)
+> 📝 **Documentación:** [Parte 1, técnica](https://docs.google.com/document/d/1jrqyue062hBdZg8UxoYzg9ZF91PVpjQCReckpmSkTxU/edit?tab=t.0) · [Parte 2, manual de usuario](
+https://docs.google.com/document/d/1hrztiR_JIbAvJia97MgT-t6Mx3WtciQMc0gWvb4daYY/edit?usp=sharing)
 
 ## 📊 Progreso
 
