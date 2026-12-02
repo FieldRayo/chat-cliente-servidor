@@ -6,6 +6,8 @@ import chat.comun.modelo.Grupo;
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
 
+
+import javax.swing.JFrame;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -63,6 +65,18 @@ public class Grupos {
 
     void salir(int idGrupo) {
         enviar(Tipo.GRUPO_SALIR, idGrupo, null);
+    }
+
+    void mostrar(JFrame vista) {
+        conexion.mostrar(vista);
+    }
+
+    boolean estaMostrando(JFrame vista) {
+        return conexion.estaMostrando(vista);
+    }
+
+    void cerrar(JFrame vista) {
+        conexion.cerrar(vista);
     }
 
     private void enviar(Tipo tipo, int idGrupo, Serializable datos) {

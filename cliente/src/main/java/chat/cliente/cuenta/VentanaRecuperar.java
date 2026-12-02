@@ -3,8 +3,11 @@ package chat.cliente.cuenta;
 import chat.cliente.app.Conexion;
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
+import chat.comun.ui.Tema;
 
-import javax.swing.BorderFactory;
+
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -12,8 +15,10 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.GridLayout;
+import java.awt.Component;
+import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -40,29 +45,58 @@ public final class VentanaRecuperar extends JFrame {
         super("Recuperar acceso");
         this.conexion = conexion;
 
-        JPanel consulta = new JPanel(new GridLayout(0, 1, 0, 8));
+        JPanel consulta = crearTarjeta();
         agregarCampo(consulta, "Nombre de usuario", usuario);
+        consulta.add(Box.createVerticalStrut(18));
+        Tema.primario(continuar);
+        ajustarBoton(continuar);
         consulta.add(continuar);
 
-        JPanel restablecer = new JPanel(new GridLayout(0, 1, 0, 8));
+        JPanel restablecer = crearTarjeta();
+        pregunta.setForeground(Tema.TEXTO);
+        pregunta.setAlignmentX(Component.LEFT_ALIGNMENT);
         restablecer.add(pregunta);
+        restablecer.add(Box.createVerticalStrut(14));
         agregarCampo(restablecer, "Respuesta de seguridad", respuesta);
         agregarCampo(restablecer, "Nueva contraseña (mínimo 6 caracteres)", contrasena);
         agregarCampo(restablecer, "Confirmar contraseña", confirmar);
+        restablecer.add(Box.createVerticalStrut(8));
+        Tema.primario(guardar);
+        Tema.secundario(volver);
+        ajustarBoton(guardar);
+        ajustarBoton(volver);
         restablecer.add(guardar);
+        restablecer.add(Box.createVerticalStrut(8));
         restablecer.add(volver);
 
-        contenido.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        contenido.setOpaque(false);
         contenido.add(consulta, "usuario");
         contenido.add(restablecer, "pregunta");
-        add(contenido);
+
+        JPanel encabezado = new JPanel();
+        encabezado.setOpaque(false);
+        encabezado.setLayout(new BoxLayout(encabezado, BoxLayout.Y_AXIS));
+        JLabel titulo = Tema.titulo("Recuperar acceso");
+        JLabel subtitulo = Tema.subtitulo("Comprueba tu pregunta de seguridad y define una contraseña nueva.");
+        titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        encabezado.add(titulo);
+        encabezado.add(Box.createVerticalStrut(6));
+        encabezado.add(subtitulo);
+
+        JPanel raiz = new JPanel(new BorderLayout(0, 18));
+        raiz.setBackground(Tema.FONDO);
+        raiz.setBorder(Tema.margen(28, 30, 28, 30));
+        raiz.add(encabezado, BorderLayout.NORTH);
+        raiz.add(contenido, BorderLayout.CENTER);
+        setContentPane(raiz);
+
         continuar.addActionListener(e -> consultarPregunta());
         guardar.addActionListener(e -> restablecer());
         volver.addActionListener(e -> mostrarConsulta());
         getRootPane().setDefaultButton(continuar);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        pack();
-        setLocationRelativeTo(null);
+        Tema.prepararVentana(this, 540, 560);
 
         conexion.alRecibir(Tipo.RECUPERAR_PREGUNTA, alConsultar);
         conexion.alRecibir(Tipo.RECUPERAR, alRestablecer);
@@ -80,13 +114,13 @@ public final class VentanaRecuperar extends JFrame {
     }
 
     private void recibirPregunta(Paquete paquete) {
-        if (!isDisplayable() || !usuarioConsultadoCoincide(paquete)) return;
+        if (!usuarioConsultadoCoincide(paquete)) return;
         esperando(false);
         if (paquete.esOk() && paquete.getDatos() instanceof String texto) {
             pregunta.setText(texto);
             pasos.show(contenido, "pregunta");
             getRootPane().setDefaultButton(guardar);
-            pack();
+            contenido.revalidate();
             respuesta.requestFocusInWindow();
         } else {
             error(mensaje(paquete));
@@ -117,11 +151,11 @@ public final class VentanaRecuperar extends JFrame {
     }
 
     private void recibirResultado(Paquete paquete) {
-        if (!isDisplayable() || !usuarioConsultadoCoincide(paquete)) return;
+        if (!usuarioConsultadoCoincide(paquete)) return;
         esperando(false);
         if (paquete.esOk()) {
             JOptionPane.showMessageDialog(this, mensaje(paquete));
-            dispose();
+            conexion.cerrar(this);
         } else {
             error(mensaje(paquete));
             respuesta.requestFocusInWindow();
@@ -154,11 +188,28 @@ public final class VentanaRecuperar extends JFrame {
         return usuarioConsultado != null && usuarioConsultado.equals(paquete.getPara());
     }
 
+    private static JPanel crearTarjeta() {
+        JPanel panel = Tema.tarjeta(null);
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        return panel;
+    }
+
     private static void agregarCampo(JPanel panel, String texto, JTextField campo) {
         JLabel etiqueta = new JLabel(texto);
         etiqueta.setLabelFor(campo);
+        etiqueta.setAlignmentX(Component.LEFT_ALIGNMENT);
+        Tema.campo(campo, texto);
+        campo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        campo.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         panel.add(etiqueta);
+        panel.add(Box.createVerticalStrut(5));
         panel.add(campo);
+        panel.add(Box.createVerticalStrut(14));
+    }
+
+    private static void ajustarBoton(JButton boton) {
+        boton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        boton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
     }
 
     private static String mensaje(Paquete paquete) {

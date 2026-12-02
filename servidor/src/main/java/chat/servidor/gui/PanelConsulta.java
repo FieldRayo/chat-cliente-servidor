@@ -1,5 +1,7 @@
 package chat.servidor.gui;
 
+import chat.comun.ui.Tema;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -54,13 +56,15 @@ class PanelConsulta extends JPanel {
         };
         tabla = new JTable(modelo);
         tabla.setFillsViewportHeight(true);
-        tabla.setRowHeight(22);
+        Tema.tabla(tabla);
         ordenador = new TableRowSorter<>(modelo);
         tabla.setRowSorter(ordenador);
 
         JButton btnActualizar = new JButton("Actualizar");
+        Tema.primario(btnActualizar);
         btnActualizar.addActionListener(e -> actualizar());
 
+        Tema.campo(campoBuscar, "Buscar en la tabla");
         campoBuscar.setToolTipText("Busca en todas las columnas");
         campoBuscar.getDocument().addDocumentListener(new DocumentListener() {
             @Override public void insertUpdate(DocumentEvent e) { filtrar(); }
@@ -84,7 +88,7 @@ class PanelConsulta extends JPanel {
             return;
         }
         cargando = true;
-        lblEstado.setForeground(Color.GRAY);
+        lblEstado.setForeground(Tema.TEXTO_SECUNDARIO);
         lblEstado.setText("Cargando…");
 
         new SwingWorker<List<Object[]>, Void>() {
@@ -102,13 +106,13 @@ class PanelConsulta extends JPanel {
                     for (Object[] fila : filas) {
                         modelo.addRow(fila);
                     }
-                    lblEstado.setForeground(Color.GRAY);
+                    lblEstado.setForeground(Tema.TEXTO_SECUNDARIO);
                     lblEstado.setText(filas.size() + " registros · actualizado a las " + LocalTime.now().format(HORA));
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException e) {
                     Throwable causa = e.getCause() != null ? e.getCause() : e;
-                    lblEstado.setForeground(new Color(180, 0, 0));
+                    lblEstado.setForeground(Tema.PELIGRO);
                     lblEstado.setText("No se pudo leer la base de datos: " + causa.getMessage());
                 }
             }

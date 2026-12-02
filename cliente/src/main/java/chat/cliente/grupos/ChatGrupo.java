@@ -2,6 +2,8 @@ package chat.cliente.grupos;
 
 import chat.comun.modelo.DetalleGrupo;
 import chat.comun.modelo.Mensaje;
+import chat.comun.ui.Tema;
+
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -56,13 +58,19 @@ class ChatGrupo extends JFrame {
         historial.setEditable(false);
         historial.setLineWrap(true);
         historial.setWrapStyleWord(true);
-        historial.setMargin(new Insets(6, 8, 6, 8));
-        integrantes.setBorder(BorderFactory.createEmptyBorder(6, 8, 4, 8));
+        historial.setMargin(new Insets(10, 12, 10, 12));
+        historial.setBackground(Tema.SUPERFICIE);
+        Tema.campo(entrada, "Escribe un mensaje para el grupo");
+        integrantes.setBorder(Tema.margen(10, 12, 6, 12));
 
         JButton agregar = new JButton("Agregar amigo");
         JButton quitar = new JButton("Quitar integrante");
         JButton renombrar = new JButton("Renombrar");
         JButton eliminar = new JButton("Eliminar grupo");
+        Tema.secundario(agregar);
+        Tema.secundario(quitar);
+        Tema.secundario(renombrar);
+        Tema.peligro(eliminar);
         agregar.addActionListener(e -> agregarAmigo());
         quitar.addActionListener(e -> quitarIntegrante());
         renombrar.addActionListener(e -> renombrarGrupo());
@@ -74,9 +82,9 @@ class ChatGrupo extends JFrame {
         panelDueno.add(eliminar);
         panelDueno.setVisible(false);
 
-        JLabel aviso = new JLabel("Los mensajes del grupo se guardan; quien se une ve todo el historial.");
-        aviso.setForeground(Color.DARK_GRAY);
-        aviso.setBorder(BorderFactory.createEmptyBorder(0, 8, 4, 8));
+        JLabel aviso = new JLabel("Historial compartido · Los integrantes nuevos también pueden consultarlo");
+        aviso.setForeground(Tema.TEXTO_SECUNDARIO);
+        aviso.setBorder(Tema.margen(0, 12, 6, 12));
 
         JPanel norte = new JPanel(new BorderLayout());
         norte.add(integrantes, BorderLayout.NORTH);
@@ -84,10 +92,11 @@ class ChatGrupo extends JFrame {
         norte.add(panelDueno, BorderLayout.SOUTH);
 
         JButton enviar = new JButton("Enviar");
+        Tema.primario(enviar);
         enviar.addActionListener(e -> enviar());
         entrada.addActionListener(e -> enviar());
-        JPanel abajo = new JPanel(new BorderLayout(6, 0));
-        abajo.setBorder(BorderFactory.createEmptyBorder(6, 8, 8, 8));
+        JPanel abajo = new JPanel(new BorderLayout(8, 0));
+        abajo.setBorder(Tema.margen(10, 12, 12, 12));
         abajo.add(entrada, BorderLayout.CENTER);
         abajo.add(enviar, BorderLayout.EAST);
 
@@ -95,26 +104,21 @@ class ChatGrupo extends JFrame {
         add(new JScrollPane(historial), BorderLayout.CENTER);
         add(abajo, BorderLayout.SOUTH);
         setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE); // cerrar el chat no es salir del grupo
-        setSize(560, 460);
-        setLocationRelativeTo(null);
-        historial.setText("Cargando historial...\n");
+        Tema.prepararVentana(this, 720, 580);
+        historial.setText("Cargando historial…\n");
     }
 
-    /** Muestra la ventana y pide el historial completo al servidor. */
+    /** Muestra la conversación dentro de la ventana única y pide el historial. */
     void mostrar() {
         grupos.pedirDetalle(idGrupo);
-        setVisible(true);
-        toFront();
+        grupos.mostrar(this);
         entrada.requestFocusInWindow();
     }
 
-    /** Si la ventana estaba oculta la muestra, sin quitarle el foco a lo que estés escribiendo. */
-    void avisarSinFoco() {
-        if (isVisible()) return;
-        grupos.pedirDetalle(idGrupo);
-        setAutoRequestFocus(false);
-        setVisible(true);
-        setAutoRequestFocus(true);
+    void cerrarYBorrar() {
+        historial.setText("");
+        entrada.setText("");
+        grupos.cerrar(this);
     }
 
     /** Respuesta a GRUPO_HISTORIAL: nombre, integrantes, botones del dueño y todo el historial. */

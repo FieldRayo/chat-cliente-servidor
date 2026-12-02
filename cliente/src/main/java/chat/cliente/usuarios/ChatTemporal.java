@@ -3,6 +3,8 @@ package chat.cliente.usuarios;
 import chat.cliente.app.Conexion;
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
+import chat.comun.ui.Tema;
+
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -48,18 +50,21 @@ class ChatTemporal extends JFrame {
         historial.setEditable(false);
         historial.setLineWrap(true);
         historial.setWrapStyleWord(true);
-        historial.setMargin(new java.awt.Insets(6, 8, 6, 8));
+        historial.setMargin(new java.awt.Insets(10, 12, 10, 12));
+        historial.setBackground(Tema.SUPERFICIE);
+        Tema.campo(entrada, "Escribe un mensaje");
 
-        JLabel aviso = new JLabel("Chat temporal: se borra cuando alguno cierre sesión.");
-        aviso.setForeground(Color.DARK_GRAY);
-        aviso.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
+        JLabel aviso = new JLabel("Chat temporal · El historial se borra al cerrar sesión");
+        aviso.setForeground(Tema.TEXTO_SECUNDARIO);
+        aviso.setBorder(Tema.margen(10, 12, 8, 12));
 
         JButton enviar = new JButton("Enviar");
+        Tema.primario(enviar);
         enviar.addActionListener(e -> enviar());
         entrada.addActionListener(e -> enviar()); // Enter también envía
 
-        JPanel abajo = new JPanel(new BorderLayout(6, 0));
-        abajo.setBorder(BorderFactory.createEmptyBorder(6, 8, 8, 8));
+        JPanel abajo = new JPanel(new BorderLayout(8, 0));
+        abajo.setBorder(Tema.margen(10, 12, 12, 12));
         abajo.add(entrada, BorderLayout.CENTER);
         abajo.add(enviar, BorderLayout.EAST);
 
@@ -69,27 +74,24 @@ class ChatTemporal extends JFrame {
 
         // La X solo oculta: cerrar el chat NO cierra la sesión.
         setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
-        setSize(420, 380);
-        setLocationRelativeTo(null);
+        Tema.prepararVentana(this, 560, 500);
     }
 
     String getOtro() {
         return otro;
     }
 
-    /** Muestra la ventana (o la trae al frente si estaba oculta) y deja escribir. */
+    /** Muestra la conversación dentro de la ventana única y deja escribir. */
     void mostrar() {
-        setVisible(true);
-        toFront();
+        conexion.mostrar(this);
         entrada.requestFocusInWindow();
     }
 
-    /** Si la ventana estaba oculta la muestra, pero sin quitarle el foco a la ventana en la que escribes. */
+    /** Mensaje recibido con la conversación cerrada: se avisa sin cambiar la pantalla actual. */
     void avisarSinFoco() {
-        if (isVisible()) return;
-        setAutoRequestFocus(false);
-        setVisible(true);
-        setAutoRequestFocus(true);
+        if (!conexion.estaMostrando(this)) {
+            chat.cliente.amistades.Notificaciones.mostrar("Mensaje temporal de " + otro + ".");
+        }
     }
 
     /** Un mensaje que llegó del otro usuario. */
@@ -99,7 +101,7 @@ class ChatTemporal extends JFrame {
 
     /** El servidor no pudo entregar uno de nuestros mensajes. */
     void marcarNoEntregado(String motivo) {
-        historial.append("    ⚠ No se entregó el mensaje: " + motivo + "\n");
+        historial.append("    No se entregó el mensaje: " + motivo + "\n");
         historial.setCaretPosition(historial.getDocument().getLength());
     }
 
@@ -121,10 +123,10 @@ class ChatTemporal extends JFrame {
         historial.setCaretPosition(historial.getDocument().getLength());
     }
 
-    /** El otro cerró sesión: se borra el historial y la ventana desaparece. */
+    /** El otro cerró sesión: se borra el historial y se retira la vista. */
     void cerrarYBorrar() {
         historial.setText("");
         entrada.setText("");
-        dispose();
+        conexion.cerrar(this);
     }
 }

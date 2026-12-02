@@ -3,6 +3,7 @@ package chat.cliente.registro;
 import chat.cliente.app.Conexion;
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
+import chat.comun.ui.Tema;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -87,7 +88,7 @@ public class VentanaRegistro extends JFrame {
     private final JLabel lblMensaje = new JLabel(" ", SwingConstants.CENTER);
 
     public VentanaRegistro(Conexion conexion) {
-        super("Chat - Registro");
+        super("Crear cuenta");
         this.conexion = conexion;
         construirInterfaz();
         configurarEventos();
@@ -100,8 +101,7 @@ public class VentanaRegistro extends JFrame {
         // Cerrar esta ventana no cierra el programa (el login puede seguir abierto)
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setResizable(false);
-        pack();
-        setLocationRelativeTo(null);
+        Tema.prepararVentana(this, 480, 700);
     }
 
     private void construirInterfaz() {
@@ -116,14 +116,16 @@ public class VentanaRegistro extends JFrame {
 
     private JPanel crearEncabezado() {
         JPanel encabezado = new JPanel();
+        encabezado.setOpaque(false);
         encabezado.setLayout(new BoxLayout(encabezado, BoxLayout.Y_AXIS));
-        encabezado.setBorder(BorderFactory.createEmptyBorder(18, 25, 0, 25));
+        encabezado.setBorder(Tema.margen(26, 30, 0, 30));
 
-        JLabel titulo = new JLabel("Crear cuenta");
-        JLabel subtitulo = new JLabel("Llena tus datos para registrarte en el chat");
-
+        JLabel titulo = Tema.titulo("Crear una cuenta");
+        JLabel subtitulo = Tema.subtitulo("Configura tus datos y una forma de recuperar el acceso.");
+        titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
         encabezado.add(titulo);
-        encabezado.add(Box.createVerticalStrut(4));
+        encabezado.add(Box.createVerticalStrut(6));
         encabezado.add(subtitulo);
         return encabezado;
     }
@@ -131,7 +133,12 @@ public class VentanaRegistro extends JFrame {
     private JPanel crearFormulario() {
         JPanel formulario = new JPanel();
         formulario.setLayout(new BoxLayout(formulario, BoxLayout.Y_AXIS));
-        formulario.setBorder(BorderFactory.createEmptyBorder(18, 25, 5, 25));
+        formulario.setBackground(Tema.SUPERFICIE);
+        formulario.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createEmptyBorder(20, 30, 8, 30),
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(Tema.BORDE),
+                        Tema.margen(20, 20, 8, 20))));
 
         agregarCampo(formulario, "Nombre de usuario", txtUsuario, null);
         agregarCampo(formulario, "Correo electrónico", txtEmail, null);
@@ -140,43 +147,49 @@ public class VentanaRegistro extends JFrame {
         agregarCampo(formulario, "Confirmar contraseña", txtConfirmar, null);
         agregarCampo(formulario, "Pregunta de seguridad", cmbPregunta, null);
         agregarCampo(formulario, "Respuesta", txtRespuesta,
-                "Te la pediremos si olvidas tu contraseña");
+                "La usaremos solo para recuperar tu acceso");
         return formulario;
     }
 
     /** Agrega una etiqueta, debajo su campo y, si se indica, una nota de ayuda. */
     private void agregarCampo(JPanel panel, String texto, JComponent campo, String ayuda) {
         JLabel etiqueta = new JLabel(texto);
+        etiqueta.setLabelFor(campo);
         etiqueta.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         campo.setAlignmentX(Component.LEFT_ALIGNMENT);
-        Dimension tamano = new Dimension(ANCHO_CAMPOS, 30);
+        Dimension tamano = new Dimension(ANCHO_CAMPOS, 42);
         campo.setPreferredSize(tamano);
         campo.setMaximumSize(tamano);
+        if (campo instanceof JTextField textoCampo) {
+            Tema.campo(textoCampo, texto);
+        }
 
         panel.add(etiqueta);
-        panel.add(Box.createVerticalStrut(4));
+        panel.add(Box.createVerticalStrut(5));
         panel.add(campo);
 
         if (ayuda != null) {
-            JLabel nota = new JLabel(ayuda);
+            JLabel nota = Tema.nota(ayuda);
             nota.setAlignmentX(Component.LEFT_ALIGNMENT);
-            panel.add(Box.createVerticalStrut(3));
+            panel.add(Box.createVerticalStrut(4));
             panel.add(nota);
         }
-        panel.add(Box.createVerticalStrut(12));
+        panel.add(Box.createVerticalStrut(14));
     }
 
     /** Botones centrados y, abajo, la línea de mensajes (mismo diseño que VentanaLogin). */
     private JPanel crearBotones() {
-        JPanel botones = new JPanel(new FlowLayout());
+        Tema.primario(btnRegistrar);
+        Tema.secundario(btnCancelar);
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 6));
         botones.add(btnRegistrar);
         botones.add(btnCancelar);
 
-        lblMensaje.setForeground(Color.RED);
+        lblMensaje.setForeground(Tema.PELIGRO);
 
         JPanel sur = new JPanel(new BorderLayout());
-        sur.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+        sur.setBorder(Tema.margen(2, 0, 14, 0));
         sur.add(botones, BorderLayout.CENTER);
         sur.add(lblMensaje, BorderLayout.SOUTH);
         return sur;
@@ -184,7 +197,7 @@ public class VentanaRegistro extends JFrame {
 
     private void configurarEventos() {
         btnRegistrar.addActionListener(e -> registrar());
-        btnCancelar.addActionListener(e -> dispose());
+        btnCancelar.addActionListener(e -> cerrar());
     }
 
     /** Se ejecuta al dar clic en "Registrarme". */
@@ -253,7 +266,7 @@ public class VentanaRegistro extends JFrame {
 
         // Mientras llega la respuesta, se evita mandar el registro dos veces
         btnRegistrar.setEnabled(false);
-        mostrarAviso("Enviando registro...");
+        mostrarAviso("Enviando registro…");
         conexion.enviar(new Paquete(Tipo.REGISTRO, usuario, null, datos));
     }
 
@@ -280,15 +293,20 @@ public class VentanaRegistro extends JFrame {
         btnCancelar.setText("Cerrar");
     }
 
+    private void cerrar() {
+        if (conexion == null) dispose();
+        else conexion.cerrar(this);
+    }
+
     /** Mensaje de error en rojo (validación o ERROR del servidor). */
     public void mostrarError(String motivo) {
-        lblMensaje.setForeground(Color.RED);
+        lblMensaje.setForeground(Tema.PELIGRO);
         lblMensaje.setText(motivo);
     }
 
     /** Mensaje informativo en verde, como "Enviando..." en VentanaLogin. */
     private void mostrarAviso(String mensaje) {
-        lblMensaje.setForeground(new Color(0, 130, 0));
+        lblMensaje.setForeground(Tema.EXITO);
         lblMensaje.setText(mensaje);
     }
 
@@ -303,6 +321,7 @@ public class VentanaRegistro extends JFrame {
 
     /** Para probar la ventana sola, sin servidor (no envía nada). */
     public static void main(String[] args) {
+        Tema.instalar();
         SwingUtilities.invokeLater(() -> {
             VentanaRegistro ventana = new VentanaRegistro(null);
             ventana.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);

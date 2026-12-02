@@ -4,6 +4,8 @@ import chat.cliente.app.Conexion;
 import chat.comun.modelo.Solicitud;
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
+import chat.comun.ui.Tema;
+
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
@@ -33,6 +35,7 @@ public class VentanaNotificaciones extends JFrame {
     private record Aviso(String texto, Solicitud solicitud, LocalTime hora) { }
 
     private final transient Amistades amistades;
+    private final transient Conexion conexion;
     private final DefaultListModel<Aviso> modelo = new DefaultListModel<>();
     private final JList<Aviso> lista = new JList<>(modelo);
     private final JButton botonAceptar = new JButton("Aceptar");
@@ -41,8 +44,8 @@ public class VentanaNotificaciones extends JFrame {
 
     public VentanaNotificaciones(Conexion conexion) {
         super("Notificaciones · " + conexion.getUsuario());
+        this.conexion = conexion;
         this.amistades = new Amistades(conexion);
-
         construirInterfaz();
         conexion.alRecibir(Tipo.NOTIFICACION, this::alNotificar);
         conexion.alRecibir(Tipo.SOLICITUD_AMISTAD, this::alResponder);
@@ -55,6 +58,7 @@ public class VentanaNotificaciones extends JFrame {
 
     private void construirInterfaz() {
         lista.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        Tema.lista(lista);
         lista.setCellRenderer(new DefaultListCellRenderer() {
             @Override public Component getListCellRendererComponent(JList<?> l, Object valor, int i,
                                                                     boolean sel, boolean foco) {
@@ -70,6 +74,9 @@ public class VentanaNotificaciones extends JFrame {
         botonAceptar.addActionListener(e -> responder(true));
         botonRechazar.addActionListener(e -> responder(false));
         botonLimpiar.addActionListener(e -> limpiar());
+        Tema.primario(botonAceptar);
+        Tema.secundario(botonRechazar);
+        Tema.secundario(botonLimpiar);
         actualizarBotones();
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 6));
@@ -77,11 +84,14 @@ public class VentanaNotificaciones extends JFrame {
         botones.add(botonRechazar);
         botones.add(botonLimpiar);
 
-        add(new JScrollPane(lista), BorderLayout.CENTER);
+        JScrollPane scroll = new JScrollPane(lista);
+        scroll.setBorder(BorderFactory.createCompoundBorder(
+                Tema.margen(16, 16, 8, 16),
+                BorderFactory.createLineBorder(Tema.BORDE)));
+        add(scroll, BorderLayout.CENTER);
         add(botones, BorderLayout.SOUTH);
         setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
-        setSize(440, 340);
-        setLocationRelativeTo(null);
+        Tema.prepararVentana(this, 580, 460);
     }
 
     private void actualizarBotones() {
@@ -140,11 +150,8 @@ public class VentanaNotificaciones extends JFrame {
         llamarAtencion();
     }
 
+    /** Marca Notificaciones en el menú lateral sin sacar al usuario de lo que está haciendo. */
     private void llamarAtencion() {
-        if (!isVisible()) {
-            setAutoRequestFocus(false);
-            setVisible(true);
-        }
-        toFront();
+        conexion.avisar(this);
     }
 }

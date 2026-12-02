@@ -9,7 +9,7 @@
 ![SQLite](https://img.shields.io/badge/DB-SQLite-003B57?logo=sqlite&logoColor=white)
 ![Sockets](https://img.shields.io/badge/Red-Sockets%20TCP-6E4C9F)
 ![Equipo](https://img.shields.io/badge/equipo-11%20integrantes-blue)
-![Progreso](https://img.shields.io/badge/progreso-56%25-orange)
+![Progreso](https://img.shields.io/badge/progreso-64%25-orange)
 
 [Progreso](#-progreso) · [Evaluación](#-evaluación) · [Arquitectura](#️-arquitectura) · [Funcionalidad](#-funcionalidad) · [Estructura](#️-estructura-del-proyecto) · [Piezas clave](#-piezas-clave) · [Orden](#️-orden-de-desarrollo) · [Tareas](#-tareas-por-integrante) · [Cómo contribuir](#-cómo-contribuir)
 
@@ -34,15 +34,15 @@
 
 | | Avance |
 |---|---|
-| 🏁 **Total** | `███████████░░░░░░░░░` 56% &nbsp; (59/106 tareas) |
+| 🏁 **Total** | `█████████████░░░░░░░` 64% &nbsp; (68/106 tareas) |
 | 💻 Código | `███████████████████░` 94% |
-| 📄 Documentación | `███░░░░░░░░░░░░░░░░░` 15% |
+| 📄 Documentación | `███████░░░░░░░░░░░░░` 33% |
 
 | Área | Responsable | 💻 Código | 📄 Docs | Total |
 |---|---|---|---|---|
 | 🎯 Hitos | Todo el equipo | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% |
-| 00 · Documentación general | Jesus Emir Ayala Rayo | — | `░░░░░░░░░░` 0% | `░░░░░░░░░░` 0% |
-| 01 · Arquitectura e integración | Jesus Emir Ayala Rayo | `██████████` 100% | `░░░░░░░░░░` 0% | `███████░░░` 67% |
+| 00 · Documentación general | Jesus Emir Ayala Rayo | — | `████████░░` 75% | `████████░░` 75% |
+| 01 · Arquitectura e integración | Jesus Emir Ayala Rayo | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
 | 02 · Base de datos | Sergio Luis Soto Pulido | `██████████` 100% | `░░░░░░░░░░` 0% | `█████░░░░░` 50% |
 | 03 · Núcleo del servidor | Scarlett Martinez Lorence | `██████████` 100% | `░░░░░░░░░░` 0% | `██████░░░░` 62% |
 | 04 · Ventana del servidor | Jehu Uribe Bermúdez | `██████████` 100% | `██████████` 100% | `██████████` 100% ✅ |
@@ -328,13 +328,13 @@ flowchart LR
 >
 > 🔗 **Te necesitan:** nadie puede entregar sin tu armado final · **Dependes de:** que todos terminen su sección.
 
-- [ ] 📄 Portada (Parte 1 y Parte 2)
-- [ ] 📄 Índice (Parte 1 y Parte 2)
-- [ ] 📄 Problemática desarrollada
+- [x] 📄 Portada (Parte 1 y Parte 2)
+- [x] 📄 Índice (Parte 1 y Parte 2)
+- [x] 📄 Problemática desarrollada
 - [ ] 📄 Diagrama de clases integrado
-- [ ] 📄 Descripción del sistema como producto
-- [ ] 📄 Requisitos mínimos
-- [ ] 📄 Proceso de instalación
+- [x] 📄 Descripción del sistema como producto
+- [x] 📄 Requisitos mínimos
+- [x] 📄 Proceso de instalación
 - [ ] 📄 Armado final del PDF
 
 <details>
@@ -384,9 +384,9 @@ flowchart LR
 - [x] 💻 Configurar IP y puerto del servidor desde la GUI
 - [x] 💻 Generar `Servidor.jar` y `Cliente.jar`
 - [x] 💻 Integrar las ramas de todos
-- [ ] 📄 Caso de uso: Conectar cliente al servidor
-- [ ] 📄 Diagrama de secuencia
-- [ ] 📄 Conclusión
+- [x] 📄 Caso de uso: Conectar cliente al servidor
+- [x] 📄 Diagrama de secuencia
+- [x] 📄 Conclusión
 
 <details>
 <summary><b>📖 Guía detallada: qué tienes que hacer</b></summary>

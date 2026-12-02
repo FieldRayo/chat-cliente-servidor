@@ -10,4 +10,12 @@
         <version>1.0</version>
     </parent>
     <artifactId>comun</artifactId>
+    <dependencies>
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.7.2</version>
+        </dependency>
+    </dependencies>
+
 </project>

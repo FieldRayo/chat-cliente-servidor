@@ -7,6 +7,8 @@ import chat.comun.modelo.Grupo;
 import chat.comun.modelo.Usuario;
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
+import chat.comun.ui.Tema;
+
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -73,6 +75,7 @@ public class VentanaGrupos extends JFrame {
     // ---------------------------------------------------------------- interfaz
 
     private void construirInterfaz() {
+        Tema.lista(lista);
         lista.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         lista.setCellRenderer(new DefaultListCellRenderer() {
             @Override public Component getListCellRendererComponent(JList<?> l, Object valor, int i,
@@ -93,18 +96,20 @@ public class VentanaGrupos extends JFrame {
         });
 
         JButton botonCrear = new JButton("Crear grupo");
+        Tema.primario(botonCrear);
+        Tema.secundario(botonAbrir);
+        Tema.peligro(botonSalir);
         botonCrear.addActionListener(e -> crearGrupo());
         botonAbrir.addActionListener(e -> abrirSeleccionado());
         botonSalir.addActionListener(e -> salirDelSeleccionado());
-        JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 4));
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 6));
         botones.add(botonCrear);
         botones.add(botonAbrir);
         botones.add(botonSalir);
-
         JLabel aviso = new JLabel("<html><center>Un grupo necesita al menos 3 integrantes contándote a ti.<br>"
                 + "Si quedan menos, el grupo se elimina con su historial.</center></html>", JLabel.CENTER);
-        aviso.setForeground(Color.DARK_GRAY);
-        aviso.setBorder(BorderFactory.createEmptyBorder(0, 8, 8, 8));
+        aviso.setForeground(Tema.TEXTO_SECUNDARIO);
+        aviso.setBorder(Tema.margen(0, 12, 12, 12));
 
         JScrollPane scroll = new JScrollPane(lista);
         scroll.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createEmptyBorder(10, 10, 4, 10),
@@ -117,8 +122,7 @@ public class VentanaGrupos extends JFrame {
 
         setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
         actualizarBotones();
-        setSize(380, 440);
-        setLocationRelativeTo(null);
+        Tema.prepararVentana(this, 580, 560);
     }
 
     private void actualizarBotones() {
@@ -191,11 +195,11 @@ public class VentanaGrupos extends JFrame {
         nuevos.forEach(g -> ids.add(g.getId()));
         chats.entrySet().removeIf(e -> {
             if (ids.contains(e.getKey())) return false;
-            e.getValue().dispose(); // el grupo se eliminó o salí de él: su historial ya no está
+            e.getValue().cerrarYBorrar(); // el grupo se eliminó o salí de él: su historial ya no está
             return true;
         });
         chats.forEach((id, chat) -> {
-            if (chat.isVisible()) grupos.pedirDetalle(id);
+            if (grupos.estaMostrando(chat)) grupos.pedirDetalle(id);
         });
         if (elegido != null) {
             for (int i = 0; i < modelo.size(); i++) {
@@ -209,11 +213,11 @@ public class VentanaGrupos extends JFrame {
         Grupo grupo = buscar(idTexto);
         if (grupo == null) return;
         ChatGrupo chat = abrirChat(grupo);
-        boolean estabaOculto = !chat.isVisible();
+        boolean estabaOculto = !grupos.estaMostrando(chat);
         chat.mostrarRecibido(de, texto);
         if (estabaOculto) {
             Notificaciones.mostrar("Mensaje nuevo de " + de + " en el grupo «" + grupo.getNombre() + "».");
-            chat.avisarSinFoco();
+            conexion.avisar(this);
         }
     }
 
