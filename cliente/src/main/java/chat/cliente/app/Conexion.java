@@ -35,6 +35,7 @@ public final class Conexion {
     private final ObjectInputStream entrada;
     private final Map<Tipo, List<Consumer<Paquete>>> oyentes = new ConcurrentHashMap<>();
     private volatile String usuario;
+    private volatile Navegacion navegacion;
 
     /** Se conecta al servidor. Lanza IOException si la IP está mal o el servidor está apagado. */
     public Conexion(String ip, int puerto) throws IOException {
@@ -77,6 +78,42 @@ public final class Conexion {
     public String getUsuario() { return usuario; }
     public void setUsuario(String usuario) { this.usuario = usuario; }
 
+    /** Enlaza la conexión con la única ventana visible del cliente. */
+    public void setNavegacion(Navegacion navegacion) {
+        this.navegacion = navegacion;
+    }
+
+    public void mostrar(javax.swing.JFrame vista) {
+        exigirNavegacion().mostrar(vista);
+    }
+
+    public void mostrarRaiz(javax.swing.JFrame vista) {
+        exigirNavegacion().mostrarRaiz(vista);
+    }
+
+    public boolean estaMostrando(javax.swing.JFrame vista) {
+        return exigirNavegacion().estaMostrando(vista);
+    }
+
+    public void cerrar(javax.swing.JFrame vista) {
+        exigirNavegacion().cerrar(vista);
+    }
+
+    public void volverAlLogin() {
+        exigirNavegacion().volverAlLogin();
+    }
+
+    public void avisar(javax.swing.JFrame vista) {
+        exigirNavegacion().avisar(vista);
+    }
+
+    private Navegacion exigirNavegacion() {
+        if (navegacion == null) {
+            throw new IllegalStateException("La navegación del cliente todavía no está configurada.");
+        }
+        return navegacion;
+    }
+
     private void leer() {
         try {
             while (true) {
@@ -112,7 +149,7 @@ public final class Conexion {
         try { socket.close(); } catch (IOException ignored) { }
         SwingUtilities.invokeLater(() -> {
             JOptionPane.showMessageDialog(null, "Se perdió la conexión con el servidor.",
-                    "Chat", JOptionPane.ERROR_MESSAGE);
+                    "wasap 2", JOptionPane.ERROR_MESSAGE);
             System.exit(1);
         });
     }

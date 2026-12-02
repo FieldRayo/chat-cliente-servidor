@@ -55,8 +55,8 @@ public class LoginServicio implements Servicio {
             if (fallos >= MAX_INTENTOS) {
                 remitente.enviar(Paquete.ok(peticion, IR_REGISTRO));
             } else {
-                remitente.enviar(Paquete.error(peticion,
-                        "Usuario o contraseña incorrectos. Intento " + fallos + " de " + MAX_INTENTOS + "."));
+                remitente.enviar(Paquete.error(peticion, "No encontramos ese usuario (intento " + fallos + " de "
+                        + MAX_INTENTOS + "). Revisa cómo lo escribiste o crea una cuenta."));
             }
             return;
         }

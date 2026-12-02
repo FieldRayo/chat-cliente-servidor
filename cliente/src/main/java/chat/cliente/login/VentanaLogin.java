@@ -5,6 +5,8 @@ import chat.cliente.app.VentanaPrincipal;
 import chat.cliente.registro.VentanaRegistro;
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
+import chat.comun.ui.Tema;
+
 
 import javax.swing.*;
 import java.awt.*;
@@ -32,49 +34,82 @@ public class VentanaLogin extends JFrame {
     private String usuarioIntento;
 
     public VentanaLogin(Conexion conexion) {
-        super("Chat - Inicio de sesión");
+        super("Inicio de sesión");
         this.conexion = conexion;
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(380, 280);
-        setLocationRelativeTo(null);
         setResizable(false);
 
-        JPanel form = new JPanel(new GridBagLayout());
+        Tema.campo(txtUsuario, "Tu nombre de usuario");
+        Tema.campo(txtPassword, "Tu contraseña");
+        Tema.primario(btnEntrar);
+        Tema.secundario(btnRegistro);
+        btnOlvide.putClientProperty("JButton.buttonType", "borderless");
+        btnOlvide.setForeground(Tema.PRIMARIO);
+
+        JPanel raiz = new JPanel(new BorderLayout(0, 20));
+        raiz.setBackground(Tema.FONDO);
+        raiz.setBorder(Tema.margen(32, 36, 28, 36));
+
+        JPanel encabezado = new JPanel();
+        encabezado.setOpaque(false);
+        encabezado.setLayout(new BoxLayout(encabezado, BoxLayout.Y_AXIS));
+        JLabel titulo = Tema.titulo("Vuelve a tus conversaciones");
+        JLabel subtitulo = Tema.subtitulo("Mensajes directos, amistades y grupos en un solo lugar.");
+        titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        encabezado.add(titulo);
+        encabezado.add(Box.createVerticalStrut(6));
+        encabezado.add(subtitulo);
+
+        JPanel form = Tema.tarjeta(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
-        c.insets = new Insets(6, 6, 6, 6);
+        c.gridx = 0;
+        c.weightx = 1;
         c.fill = GridBagConstraints.HORIZONTAL;
-
-        c.gridx = 0; c.gridy = 0;
-        form.add(new JLabel("Usuario:"), c);
-        c.gridx = 1;
+        c.insets = new Insets(0, 0, 6, 0);
+        JLabel usuario = new JLabel("Nombre de usuario");
+        usuario.setLabelFor(txtUsuario);
+        form.add(usuario, c);
+        c.gridy = 1;
+        c.insets = new Insets(0, 0, 16, 0);
         form.add(txtUsuario, c);
-
-        c.gridx = 0; c.gridy = 1;
-        form.add(new JLabel("Contraseña:"), c);
-        c.gridx = 1;
+        c.gridy = 2;
+        c.insets = new Insets(0, 0, 6, 0);
+        JLabel contrasena = new JLabel("Contraseña");
+        contrasena.setLabelFor(txtPassword);
+        form.add(contrasena, c);
+        c.gridy = 3;
+        c.insets = new Insets(0, 0, 18, 0);
         form.add(txtPassword, c);
+        c.gridy = 4;
+        c.insets = new Insets(0, 0, 10, 0);
+        form.add(btnEntrar, c);
+        c.gridy = 5;
+        c.insets = new Insets(0, 0, 0, 0);
+        form.add(btnRegistro, c);
 
-        JPanel botones = new JPanel(new FlowLayout());
-        botones.add(btnEntrar);
-        botones.add(btnRegistro);
+        JPanel pie = new JPanel(new BorderLayout(0, 8));
+        pie.setOpaque(false);
+        pie.add(btnOlvide, BorderLayout.NORTH);
+        pie.add(lblMensaje, BorderLayout.SOUTH);
+        lblMensaje.setForeground(Tema.PELIGRO);
 
-        JPanel olvide = new JPanel(new FlowLayout());
-        olvide.add(btnOlvide);
-
-        lblMensaje.setForeground(Color.RED);
-
-        add(form, BorderLayout.CENTER);
-        JPanel sur = new JPanel(new GridLayout(0, 1));
-        sur.add(botones);
-        sur.add(olvide);
-        sur.add(lblMensaje);
-        add(sur, BorderLayout.SOUTH);
+        raiz.add(encabezado, BorderLayout.NORTH);
+        raiz.add(form, BorderLayout.CENTER);
+        raiz.add(pie, BorderLayout.SOUTH);
+        setContentPane(raiz);
 
         btnEntrar.addActionListener(e -> iniciarSesion());
         txtPassword.addActionListener(e -> iniciarSesion());
         btnRegistro.addActionListener(e -> abrirRegistro());
         btnOlvide.addActionListener(e -> abrirRecuperar());
         getRootPane().setDefaultButton(btnEntrar);
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override public void componentShown(java.awt.event.ComponentEvent e) {
+                SwingUtilities.invokeLater(txtUsuario::requestFocusInWindow);
+            }
+        });
+        Tema.prepararVentana(this, 500, 500);
 
         if (conexion != null) {
             conexion.alRecibir(Tipo.LOGIN, alResponder);
@@ -96,7 +131,7 @@ public class VentanaLogin extends JFrame {
 
         usuarioIntento = usuario;
         btnEntrar.setEnabled(false);
-        mostrarAviso("Verificando...");
+        mostrarAviso("Verificando…");
         conexion.enviar(new Paquete(Tipo.LOGIN, usuario, null, password));
     }
 
@@ -114,14 +149,14 @@ public class VentanaLogin extends JFrame {
         } else {
             conexion.quitar(Tipo.LOGIN, alResponder);
             conexion.setUsuario(usuarioIntento);
-            new VentanaPrincipal(conexion).setVisible(true);
-            dispose();
+            conexion.mostrarRaiz(new VentanaPrincipal(conexion));
         }
     }
 
     private void abrirRegistro() {
         VentanaRegistro registro = new VentanaRegistro(conexion);
-        registro.setVisible(true);
+        if (conexion == null) registro.setVisible(true);
+        else conexion.mostrar(registro);
     }
 
     /** La ventana de recuperar acceso la hace 07 · Cuenta; se abre por reflexión para no depender de ella. */
@@ -129,7 +164,8 @@ public class VentanaLogin extends JFrame {
         try {
             JFrame ventana = (JFrame) Class.forName("chat.cliente.cuenta.VentanaRecuperar")
                     .getConstructor(Conexion.class).newInstance(conexion);
-            ventana.setVisible(true);
+            if (conexion == null) ventana.setVisible(true);
+            else conexion.mostrar(ventana);
         } catch (ReflectiveOperationException | ClassCastException e) {
             mostrarError("La recuperación de acceso todavía no está lista.");
         }
@@ -140,17 +176,24 @@ public class VentanaLogin extends JFrame {
     }
 
     public void mostrarError(String mensaje) {
-        lblMensaje.setForeground(Color.RED);
-        lblMensaje.setText(mensaje);
+        lblMensaje.setForeground(Tema.PELIGRO);
+        lblMensaje.setText(envolver(mensaje));
     }
 
     private void mostrarAviso(String mensaje) {
-        lblMensaje.setForeground(new Color(0, 130, 0));
-        lblMensaje.setText(mensaje);
+        lblMensaje.setForeground(Tema.EXITO);
+        lblMensaje.setText(envolver(mensaje));
+    }
+
+    /** Los mensajes del servidor pueden ser largos: se parten en varias líneas en vez de cortarse. */
+    private static String envolver(String mensaje) {
+        String seguro = mensaje.replace("&", "&amp;").replace("<", "&lt;");
+        return "<html><div style='text-align:center;width:330px'>" + seguro + "</div></html>";
     }
 
     // Para probar la ventana sola (sin servidor)
     public static void main(String[] args) {
+        Tema.instalar();
         SwingUtilities.invokeLater(() -> new VentanaLogin(null).setVisible(true));
     }
 }

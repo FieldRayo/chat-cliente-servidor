@@ -5,6 +5,8 @@ import chat.cliente.app.Conexion;
 import chat.comun.modelo.Usuario;
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
+import chat.comun.ui.Tema;
+
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
@@ -53,8 +55,8 @@ import java.util.function.Consumer;
  * una vez al iniciar sesión, oculta; por eso se suscribe en el constructor.
  */
 public class VentanaUsuarios extends JFrame {
-    private static final Color VERDE = new Color(0x1B7F3B);
-    private static final Color GRIS = new Color(0x777777);
+    private static final Color VERDE = Tema.EXITO;
+    private static final Color GRIS = Tema.TEXTO_SECUNDARIO;
 
     private final transient Conexion conexion;
     private final transient DirectorioUsuarios directorio;
@@ -128,15 +130,17 @@ public class VentanaUsuarios extends JFrame {
         listas.add(panelDesconectados);
 
         botonChatear.addActionListener(e -> chatearConSeleccionado());
+        Tema.primario(botonChatear);
+        Tema.secundario(botonAgregarAmigo);
         botonAgregarAmigo.addActionListener(e -> agregarAmigoSeleccionado());
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 4));
         botones.add(botonChatear);
         botones.add(botonAgregarAmigo);
 
-        JLabel aviso = new JLabel("<html><center>Cerrar esta ventana no cierra tu sesión.<br>"
-                + "Para salir usa «Cerrar sesión» en el menú principal.</center></html>", JLabel.CENTER);
-        aviso.setForeground(Color.DARK_GRAY);
-        aviso.setBorder(BorderFactory.createEmptyBorder(0, 8, 8, 8));
+        JLabel aviso = new JLabel("<html><center>Elige a alguien conectado y pulsa «Chatear» o haz doble clic.<br>"
+                + "Los chats temporales se borran al cerrar sesión.</center></html>", JLabel.CENTER);
+        aviso.setForeground(Tema.TEXTO_SECUNDARIO);
+        aviso.setBorder(Tema.margen(0, 12, 12, 12));
 
         JPanel sur = new JPanel(new BorderLayout());
         sur.add(botones, BorderLayout.NORTH);
@@ -153,11 +157,11 @@ public class VentanaUsuarios extends JFrame {
         });
 
         dibujarListas();
-        setSize(320, 460);
-        setLocationRelativeTo(null);
+        Tema.prepararVentana(this, 480, 580);
     }
 
     private void configurarLista(JList<String> lista, boolean conectados) {
+        Tema.lista(lista);
         lista.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         lista.setCellRenderer(new DefaultListCellRenderer() {
             @Override public Component getListCellRendererComponent(JList<?> l, Object valor, int i,
@@ -240,6 +244,7 @@ public class VentanaUsuarios extends JFrame {
                 ChatTemporal chat = abrirChat(p.getDe());
                 chat.mostrarRecibido(texto);
                 chat.avisarSinFoco();
+                conexion.avisar(this);
             }
         });
     }

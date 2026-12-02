@@ -8,100 +8,102 @@ import chat.cliente.login.VentanaLogin;
 import chat.cliente.usuarios.VentanaUsuarios;
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
+import chat.comun.ui.Tema;
 
-import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
-import java.awt.Frame;
+import java.awt.BorderLayout;
 import java.awt.GridLayout;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
+import java.util.List;
 
-/**
- * El menú que aparece después del login.
- *
- * <p><b>Contrato para las demás áreas:</b>
- * <ul>
- *   <li>Cada ventana es un {@code JFrame} con constructor público {@code (Conexion conexion)}.
- *       El usuario con sesión está en {@code conexion.getUsuario()}.</li>
- *   <li>El menú crea cada ventana UNA sola vez al iniciar sesión, oculta. Así recibe sus paquetes
- *       (mensajes, solicitudes, invitaciones) aunque el usuario no la haya abierto.
- *       Suscríbete con {@code conexion.alRecibir(...)} en tu constructor y no hace falta quitar nada.</li>
- *   <li>La X de tu ventana solo la esconde (el menú se encarga): cerrar una ventana no es cerrar la sesión.
- *       Si quieres llamar la atención del usuario, puedes hacer {@code setVisible(true)} tú mismo.</li>
- * </ul>
- *
- * 06 · Login, al recibir OK, hace:
- * <pre>
- * conexion.setUsuario(usuario);
- * new VentanaPrincipal(conexion).setVisible(true);
- * dispose();
- * </pre>
- * 07 · Cuenta, al recibir OK de ELIMINAR_CUENTA, hace {@code VentanaPrincipal.volverAlLogin(conexion)}.
- */
-public class VentanaPrincipal extends JFrame {
+/** Inicio de la sesión de wasap 2: activa el menú lateral y muestra accesos a cada sección. */
+public class VentanaPrincipal extends JFrame implements Navegacion.ConMenu {
     private final transient Conexion conexion;
+    private final transient List<Navegacion.Opcion> opciones;
 
     public VentanaPrincipal(Conexion conexion) {
-        super("Chat · " + conexion.getUsuario());
+        super("Inicio");
         this.conexion = conexion;
 
-        JPanel botones = new JPanel(new GridLayout(0, 1, 8, 8));
-        botones.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
-        botones.add(boton("Usuarios", new VentanaUsuarios(conexion)));
-        botones.add(boton("Amigos", new VentanaAmigos(conexion)));
-        botones.add(boton("Grupos", new VentanaGrupos(conexion)));
-        botones.add(boton("Notificaciones", new VentanaNotificaciones(conexion)));
-        botones.add(boton("Eliminar cuenta", new VentanaCuenta(conexion)));
-        JButton salir = new JButton("Cerrar sesión");
-        salir.addActionListener(e -> cerrarSesion());
-        botones.add(salir);
-        add(botones);
+        JFrame usuarios = new VentanaUsuarios(conexion);
+        JFrame amigos = new VentanaAmigos(conexion);
+        JFrame grupos = new VentanaGrupos(conexion);
+        JFrame notificaciones = new VentanaNotificaciones(conexion);
+        JFrame cuenta = new VentanaCuenta(conexion);
+        opciones = List.of(
+                new Navegacion.Opcion("Usuarios", usuarios),
+                new Navegacion.Opcion("Amigos", amigos),
+                new Navegacion.Opcion("Grupos", grupos),
+                new Navegacion.Opcion("Notificaciones", notificaciones),
+                new Navegacion.Opcion("Cuenta", cuenta));
 
-        // Cerrar el menú con la X = salir del programa (el servidor detecta la desconexión).
+        JPanel raiz = new JPanel(new BorderLayout(0, 28));
+        raiz.setBackground(Tema.FONDO);
+        raiz.setBorder(Tema.margen(36, 40, 36, 40));
+
+        JPanel encabezado = new JPanel(new GridLayout(0, 1, 0, 6));
+        encabezado.setOpaque(false);
+        JLabel saludo = Tema.titulo("Hola, " + conexion.getUsuario());
+        saludo.setFont(saludo.getFont().deriveFont(30f));
+        encabezado.add(saludo);
+        encabezado.add(Tema.subtitulo("Tus conversaciones, amistades y grupos en un solo lugar."));
+
+        JPanel acciones = new JPanel(new GridLayout(0, 2, 16, 16));
+        acciones.setOpaque(false);
+        acciones.add(tarjeta("U", "Usuarios", "Ve quién está conectado y abre un chat temporal.", usuarios));
+        acciones.add(tarjeta("A", "Amigos", "Conversaciones guardadas, aunque tu amigo no esté en línea.", amigos));
+        acciones.add(tarjeta("G", "Grupos", "Crea grupos de 3 o más personas y administra integrantes.", grupos));
+        acciones.add(tarjeta("N", "Notificaciones", "Solicitudes de amistad, invitaciones y avisos.", notificaciones));
+        acciones.add(tarjeta("C", "Cuenta", "Administra tu cuenta o elimínala de forma permanente.", cuenta));
+
+        JPanel cuerpo = new JPanel(new BorderLayout());
+        cuerpo.setOpaque(false);
+        cuerpo.add(acciones, BorderLayout.NORTH);
+
+        raiz.add(encabezado, BorderLayout.NORTH);
+        raiz.add(cuerpo, BorderLayout.CENTER);
+        setContentPane(raiz);
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-        addWindowListener(new WindowAdapter() {
-            @Override public void windowClosing(WindowEvent e) {
-                conexion.enviar(new Paquete(Tipo.LOGOUT, conexion.getUsuario(), null, null));
-                System.exit(0);
-            }
-        });
-        pack();
-        setSize(Math.max(getWidth(), 280), getHeight());
-        setLocationRelativeTo(null);
+        Tema.prepararVentana(this, 900, 640);
     }
 
-    /** La ventana ya está creada (oculta, escuchando); el botón solo la muestra. */
-    private static JButton boton(String texto, JFrame ventana) {
+    /** La vista ya está creada y escuchando; la tarjeta la muestra dentro de wasap 2. */
+    private JButton tarjeta(String inicial, String titulo, String descripcion, JFrame ventana) {
         ventana.setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
-        JButton b = new JButton(texto);
-        b.addActionListener(e -> {
-            ventana.setVisible(true);
-            ventana.toFront();
-        });
-        return b;
+        JButton boton = Tema.tarjetaAcceso(inicial, titulo, descripcion);
+        boton.addActionListener(e -> conexion.mostrar(ventana));
+        return boton;
+    }
+
+    @Override
+    public List<Navegacion.Opcion> opciones() {
+        return opciones;
+    }
+
+    @Override
+    public String usuario() {
+        return conexion.getUsuario();
     }
 
     /** Único lugar donde se hace LOGOUT. */
-    private void cerrarSesion() {
+    @Override
+    public void cerrarSesion() {
         conexion.enviar(new Paquete(Tipo.LOGOUT, conexion.getUsuario(), null, null));
         volverAlLogin(conexion);
     }
 
     /**
-     * Cierra todas las ventanas de la sesión y abre el login, sin mandar nada al servidor.
+     * Cierra todas las vistas de la sesión y abre el login, sin mandar nada al servidor.
      * Lo usa 07 · Cuenta después de eliminar la cuenta.
      */
     public static void volverAlLogin(Conexion conexion) {
-        conexion.setUsuario(null);
-        conexion.quitarTodos();
-        for (Frame f : Frame.getFrames()) f.dispose();
-        abrirLogin(conexion);
+        conexion.volverAlLogin();
     }
 
     static void abrirLogin(Conexion conexion) {
-        new VentanaLogin(conexion).setVisible(true);
+        conexion.mostrarRaiz(new VentanaLogin(conexion));
     }
 }

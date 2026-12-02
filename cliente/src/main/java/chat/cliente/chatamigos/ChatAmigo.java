@@ -4,6 +4,8 @@ import chat.cliente.app.Conexion;
 import chat.comun.modelo.Mensaje;
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
+import chat.comun.ui.Tema;
+
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -39,8 +41,8 @@ import java.util.function.BooleanSupplier;
  */
 class ChatAmigo extends JFrame {
     private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM HH:mm");
-    private static final Color VERDE = new Color(0x1B7F3B);
-    private static final Color GRIS = new Color(0x777777);
+    private static final Color VERDE = Tema.EXITO;
+    private static final Color GRIS = Tema.TEXTO_SECUNDARIO;
 
     private final transient Conexion conexion;
     private final String otro;
@@ -65,12 +67,14 @@ class ChatAmigo extends JFrame {
         historial.setEditable(false);
         historial.setLineWrap(true);
         historial.setWrapStyleWord(true);
-        historial.setMargin(new Insets(6, 8, 6, 8));
+        historial.setMargin(new Insets(10, 12, 10, 12));
+        historial.setBackground(Tema.SUPERFICIE);
+        Tema.campo(entrada, "Escribe un mensaje");
 
-        estado.setBorder(BorderFactory.createEmptyBorder(6, 8, 2, 8));
-        JLabel aviso = new JLabel("Esta conversación se guarda: no se borra al cerrar sesión.");
-        aviso.setForeground(Color.DARK_GRAY);
-        aviso.setBorder(BorderFactory.createEmptyBorder(0, 8, 6, 8));
+        estado.setBorder(Tema.margen(10, 12, 3, 12));
+        JLabel aviso = new JLabel("Conversación guardada · Puedes escribir aunque tu amigo no esté conectado");
+        aviso.setForeground(Tema.TEXTO_SECUNDARIO);
+        aviso.setBorder(Tema.margen(0, 12, 8, 12));
 
         JPanel norte = new JPanel(new BorderLayout());
         norte.add(estado, BorderLayout.NORTH);
@@ -79,11 +83,12 @@ class ChatAmigo extends JFrame {
         norte.add(invitaciones, BorderLayout.SOUTH);
 
         JButton enviar = new JButton("Enviar");
+        Tema.primario(enviar);
         enviar.addActionListener(e -> enviar());
         entrada.addActionListener(e -> enviar()); // Enter también envía
 
-        JPanel abajo = new JPanel(new BorderLayout(6, 0));
-        abajo.setBorder(BorderFactory.createEmptyBorder(6, 8, 8, 8));
+        JPanel abajo = new JPanel(new BorderLayout(8, 0));
+        abajo.setBorder(Tema.margen(10, 12, 12, 12));
         abajo.add(entrada, BorderLayout.CENTER);
         abajo.add(enviar, BorderLayout.EAST);
 
@@ -93,8 +98,7 @@ class ChatAmigo extends JFrame {
 
         // La X solo oculta: cerrar el chat NO cierra la sesión.
         setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
-        setSize(440, 420);
-        setLocationRelativeTo(null);
+        Tema.prepararVentana(this, 600, 540);
         actualizarEstado();
     }
 
@@ -102,20 +106,11 @@ class ChatAmigo extends JFrame {
         return otro;
     }
 
-    /** Muestra la ventana (o la trae al frente si estaba oculta) y deja escribir. */
+    /** Muestra la conversación dentro de la ventana única y deja escribir. */
     void mostrar() {
         actualizarEstado();
-        setVisible(true);
-        toFront();
+        conexion.mostrar(this);
         entrada.requestFocusInWindow();
-    }
-
-    /** Si la ventana estaba oculta la muestra, pero sin quitarle el foco a lo que estés escribiendo. */
-    void avisarSinFoco() {
-        if (isVisible()) return;
-        setAutoRequestFocus(false);
-        setVisible(true);
-        setAutoRequestFocus(true);
     }
 
     /** Vuelve a pintar «conectado / desconectado» arriba del chat. */
@@ -151,9 +146,8 @@ class ChatAmigo extends JFrame {
 
     /** El servidor no pudo guardar o entregar uno de nuestros mensajes. */
     void marcarNoEntregado(String motivo) {
-        anotar("⚠ No se envió el mensaje: " + motivo);
+        anotar("No se envió el mensaje: " + motivo);
     }
-
     /**
      * Muestra una invitación a grupo que llegó por este chat, con sus botones.
      * El texto y la respuesta son de 11 · Grupos; aquí solo se dibuja.
@@ -166,7 +160,9 @@ class ChatAmigo extends JFrame {
         invitaciones.removeAll();
         invitaciones.add(new JLabel(texto));
         JButton aceptar = new JButton("Aceptar");
+        Tema.primario(aceptar);
         JButton rechazar = new JButton("Rechazar");
+        Tema.secundario(rechazar);
         aceptar.addActionListener(e -> responderInvitacion(respuesta, true));
         rechazar.addActionListener(e -> responderInvitacion(respuesta, false));
         invitaciones.add(aceptar);
@@ -174,7 +170,7 @@ class ChatAmigo extends JFrame {
         invitaciones.setVisible(true);
         invitaciones.revalidate();
         invitaciones.repaint();
-        avisarSinFoco();
+        if (!conexion.estaMostrando(this)) chat.cliente.amistades.Notificaciones.mostrar(texto + ".");
     }
 
     private void responderInvitacion(java.util.function.Consumer<Boolean> respuesta, boolean acepto) {
@@ -214,6 +210,6 @@ class ChatAmigo extends JFrame {
     void cerrarYBorrar() {
         historial.setText("");
         entrada.setText("");
-        dispose();
+        conexion.cerrar(this);
     }
 }

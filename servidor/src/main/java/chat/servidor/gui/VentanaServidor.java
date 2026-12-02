@@ -1,6 +1,8 @@
 package chat.servidor.gui;
 
 import chat.comun.protocolo.Paquete;
+import chat.comun.ui.Tema;
+
 import chat.servidor.bd.BaseDatos;
 import chat.servidor.nucleo.Eventos;
 import chat.servidor.nucleo.ServidorMain;
@@ -76,10 +78,8 @@ public class VentanaServidor extends JFrame {
     private final Deque<Long> tiemposEventos = new ArrayDeque<>();
 
     public VentanaServidor(int puerto) {
-        super("Servidor de chat");
+        super("wasap 2 · Servidor");
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-        setSize(950, 600);
-        setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
         add(crearEncabezado(puerto), BorderLayout.NORTH);
@@ -93,7 +93,7 @@ public class VentanaServidor extends JFrame {
         };
         tabla = new JTable(modelo);
         tabla.setFillsViewportHeight(true);
-        tabla.setRowHeight(22);
+        Tema.tabla(tabla);
         tabla.getColumnModel().getColumn(0).setPreferredWidth(150);
         tabla.getColumnModel().getColumn(0).setMaxWidth(170);
         tabla.getColumnModel().getColumn(1).setPreferredWidth(100);
@@ -148,6 +148,7 @@ public class VentanaServidor extends JFrame {
         Bitacora.alAgregar(evento -> tiemposEventos.addLast(System.currentTimeMillis()));
         actualizarMonitoreo();
         new Timer(1000, e -> actualizarMonitoreo()).start();
+        Tema.prepararVentana(this, 1100, 720);
 
         // Cerrar la ventana apaga el servidor, así que primero se pregunta.
         addWindowListener(new WindowAdapter() {
@@ -168,6 +169,7 @@ public class VentanaServidor extends JFrame {
      * Se llama después de BaseDatos.inicializar(). Se puede llamar desde cualquier hilo.
      */
     public static void abrir(int puerto) {
+        Tema.instalar();
         Bitacora.cargarDesdeBD();
         Eventos.alRegistrar(Bitacora::registrar);
         SwingUtilities.invokeLater(() -> new VentanaServidor(puerto).setVisible(true));
@@ -177,7 +179,7 @@ public class VentanaServidor extends JFrame {
 
     private JPanel crearEncabezado(int puerto) {
         JPanel encabezado = new JPanel(new BorderLayout());
-        encabezado.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.LIGHT_GRAY));
+        encabezado.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.BORDE));
         encabezado.add(crearDatosConexion(puerto), BorderLayout.NORTH);
         encabezado.add(crearMonitoreo(), BorderLayout.SOUTH);
         return encabezado;
@@ -186,9 +188,11 @@ public class VentanaServidor extends JFrame {
     /** IP y puerto del servidor, para que los clientes sepan a dónde conectarse. */
     private JPanel crearDatosConexion(int puerto) {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 8));
+        JLabel marca = Tema.titulo("wasap 2");
+        marca.setFont(marca.getFont().deriveFont(18f));
 
         JLabel lblEstado = new JLabel("● Encendido");
-        lblEstado.setForeground(new Color(0, 140, 60));
+        lblEstado.setForeground(Tema.EXITO);
         lblEstado.setFont(lblEstado.getFont().deriveFont(Font.BOLD));
 
         JLabel lblIp = new JLabel("IP: " + String.join("  /  ", ipsLocales()));
@@ -197,9 +201,10 @@ public class VentanaServidor extends JFrame {
         JLabel lblPuerto = new JLabel("Puerto: " + puerto);
         lblPuerto.setFont(lblPuerto.getFont().deriveFont(Font.BOLD, 14f));
 
-        JLabel lblAyuda = new JLabel("(los clientes escriben esta IP para conectarse)");
-        lblAyuda.setForeground(Color.GRAY);
+        JLabel lblAyuda = new JLabel("Los clientes usan esta dirección para conectarse");
+        lblAyuda.setForeground(Tema.TEXTO_SECUNDARIO);
 
+        panel.add(marca);
         panel.add(lblEstado);
         panel.add(lblIp);
         panel.add(lblPuerto);
@@ -226,11 +231,13 @@ public class VentanaServidor extends JFrame {
 
     private JPanel crearPestanaBitacora() {
         JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+        Tema.campo(campoBuscar, "Buscar por usuario o evento");
         barra.add(new JLabel("Buscar:"));
         barra.add(campoBuscar);
         barra.add(new JLabel("Tipo:"));
         barra.add(comboCategoria);
         JButton btnLimpiar = new JButton("Limpiar filtros");
+        Tema.secundario(btnLimpiar);
         barra.add(btnLimpiar);
         barra.add(lblContador);
 
@@ -300,13 +307,13 @@ public class VentanaServidor extends JFrame {
         double porcentaje = (double) sesiones / maximo;
         if (porcentaje >= 0.9) {
             lblNivel.setText("Saturado");
-            lblNivel.setForeground(new Color(190, 0, 0));
+            lblNivel.setForeground(Tema.PELIGRO);
         } else if (porcentaje >= 0.6) {
             lblNivel.setText("Carga alta");
-            lblNivel.setForeground(new Color(200, 120, 0));
+            lblNivel.setForeground(Tema.ADVERTENCIA);
         } else {
             lblNivel.setText("Normal");
-            lblNivel.setForeground(new Color(0, 140, 60));
+            lblNivel.setForeground(Tema.EXITO);
         }
 
         long haceUnMinuto = System.currentTimeMillis() - 60_000;

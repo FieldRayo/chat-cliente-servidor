@@ -4,6 +4,8 @@ import chat.cliente.app.Conexion;
 import chat.cliente.app.VentanaPrincipal;
 import chat.comun.protocolo.Paquete;
 import chat.comun.protocolo.Tipo;
+import chat.comun.ui.Tema;
+
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -12,8 +14,11 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
+import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.util.Arrays;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.util.function.Consumer;
 
 /** Confirma la eliminación de la cuenta de la sesión actual. */
@@ -24,22 +29,36 @@ public final class VentanaCuenta extends JFrame {
     private final JButton eliminar = new JButton("Eliminar mi cuenta");
 
     public VentanaCuenta(Conexion conexion) {
-        super("Eliminar cuenta");
+        super("Cuenta");
         this.conexion = conexion;
-        JPanel contenido = new JPanel(new GridLayout(0, 1, 0, 8));
-        contenido.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
-        contenido.add(new JLabel("Eliminar tu cuenta es permanente."));
+
+        JPanel raiz = new JPanel(new BorderLayout(0, 18));
+        raiz.setBackground(Tema.FONDO);
+        raiz.setBorder(Tema.margen(26, 28, 26, 28));
+        JPanel encabezado = new JPanel(new GridLayout(0, 1, 0, 5));
+        encabezado.setOpaque(false);
+        encabezado.add(Tema.titulo("Eliminar la cuenta"));
+        encabezado.add(Tema.subtitulo("Esta acción borra el usuario y sus datos asociados."));
+
+        JPanel contenido = Tema.tarjeta(new GridLayout(0, 1, 0, 9));
         JLabel etiqueta = new JLabel("Contraseña actual");
         etiqueta.setLabelFor(contrasena);
+        Tema.campo(contrasena, "Confirma tu contraseña");
+        Tema.peligro(eliminar);
         contenido.add(etiqueta);
         contenido.add(contrasena);
         contenido.add(eliminar);
-        add(contenido);
+
+        raiz.add(encabezado, BorderLayout.NORTH);
+        raiz.add(contenido, BorderLayout.CENTER);
+        setContentPane(raiz);
         setDefaultCloseOperation(HIDE_ON_CLOSE);
         eliminar.addActionListener(e -> eliminarCuenta());
+        addComponentListener(new ComponentAdapter() {
+            @Override public void componentShown(ComponentEvent event) { contrasena.setText(""); }
+        });
         conexion.alRecibir(Tipo.ELIMINAR_CUENTA, alEliminar);
-        pack();
-        setLocationRelativeTo(null);
+        Tema.prepararVentana(this, 480, 350);
     }
 
     private void eliminarCuenta() {
@@ -78,11 +97,6 @@ public final class VentanaCuenta extends JFrame {
         }
     }
 
-    @Override
-    public void setVisible(boolean visible) {
-        if (!visible) contrasena.setText("");
-        super.setVisible(visible);
-    }
 
     @Override
     public void dispose() {
